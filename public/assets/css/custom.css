@@ -135,3 +135,24 @@ body {
     color: #6c7293;
     font-size: 0.75rem;
 }
+
+/* Laboratório "Quem sou eu?": a decisão em destaque, com a cor do resultado. */
+.lab-decisao {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.lab-decisao[data-decisao="reconhecido"] {
+    color: #00d25b;
+}
+
+.lab-decisao[data-decisao="ambiguo"] {
+    color: #ffab00;
+}
+
+.lab-decisao[data-decisao="desconhecido"],
+.lab-decisao[data-decisao="sem_rosto"],
+.lab-decisao[data-decisao="erro"] {
+    color: #fc424a;
+}

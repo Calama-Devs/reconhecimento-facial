@@ -48,6 +48,11 @@ $routes->group('', ['filter' => 'session'], static function (RouteCollection $ro
             $routes->post('/', 'RostoController::salvar/$1', ['as' => 'rostos.salvar']);
         });
 
+        $routes->group('quem-sou-eu', ['filter' => 'permission:laboratorio.usar'], static function (RouteCollection $routes): void {
+            $routes->get('/', 'LaboratorioController::quemSouEu', ['as' => 'laboratorio.quemSouEu']);
+            $routes->post('identificar', 'LaboratorioController::identificar', ['as' => 'laboratorio.identificar']);
+        });
+
         $routes->get('contas', 'ContaController::index', [
             'as'     => 'contas.index',
             'filter' => 'permission:contas.consultar',

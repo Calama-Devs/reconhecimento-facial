@@ -76,6 +76,25 @@ final class IndiceFacialService
     }
 
     /**
+     * Confere o índice no máximo uma vez a cada $intervalo segundos (o serviço pode ter reiniciado
+     * vazio). Falha só vai para o log: quem chamou segue, e a identificação mostra o erro do motor.
+     */
+    public function conferirDeTempoEmTempo(int $intervalo): void
+    {
+        $cache = cache();
+
+        if ($cache->get('indice_facial_conferido') !== null) {
+            return;
+        }
+
+        $resultado = $this->sincronizar();
+
+        if ($resultado['sucesso']) {
+            $cache->save('indice_facial_conferido', time(), $intervalo);
+        }
+    }
+
+    /**
      * @param list<int> $fotoIds
      */
     public static function assinatura(array $fotoIds): string

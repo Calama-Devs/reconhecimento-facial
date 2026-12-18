@@ -40,6 +40,14 @@ class Menu extends BaseConfig
             'permissao'   => 'pessoas.consultar',
         ],
         [
+            'categoria'   => 'Laboratório',
+            'titulo'      => 'Quem sou eu?',
+            'rota'        => 'laboratorio.quemSouEu',
+            'padraoAtivo' => 'quem-sou-eu*',
+            'icone'       => 'mdi mdi-face-recognition text-warning',
+            'permissao'   => 'laboratorio.usar',
+        ],
+        [
             'categoria'   => 'Administração',
             'titulo'      => 'Contas',
             'rota'        => 'contas.index',

@@ -158,6 +158,36 @@ class Validation extends BaseConfig
      *
      * @var array<string, array<string, array<string, string>|string>>
      */
+    public array $identificacaoLaboratorio = [
+        'limiar' => [
+            'rules'  => 'permit_empty|decimal|greater_than_equal_to[0]|less_than_equal_to[1]',
+            'errors' => [
+                'decimal'               => 'O limiar deve ser um número entre 0 e 1.',
+                'greater_than_equal_to' => 'O limiar deve ser um número entre 0 e 1.',
+                'less_than_equal_to'    => 'O limiar deve ser um número entre 0 e 1.',
+            ],
+        ],
+        'margem' => [
+            'rules'  => 'permit_empty|decimal|greater_than_equal_to[0]|less_than_equal_to[0.5]',
+            'errors' => [
+                'decimal'               => 'A margem deve ser um número entre 0 e 0,5.',
+                'greater_than_equal_to' => 'A margem deve ser um número entre 0 e 0,5.',
+                'less_than_equal_to'    => 'A margem deve ser um número entre 0 e 0,5.',
+            ],
+        ],
+        'tempo_navegador' => [
+            'rules'  => 'permit_empty|decimal|greater_than_equal_to[0]|less_than_equal_to[60000]',
+            'errors' => [
+                'decimal'               => 'Tempo do navegador inválido.',
+                'greater_than_equal_to' => 'Tempo do navegador inválido.',
+                'less_than_equal_to'    => 'Tempo do navegador inválido.',
+            ],
+        ],
+    ];
+
+    /**
+     * @var array<string, array<string, array<string, string>|string>>
+     */
     public array $filtrosPessoas = [
         'pesquisa' => [
             'rules'  => 'permit_empty|max_length[100]',

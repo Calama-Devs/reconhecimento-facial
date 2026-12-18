@@ -26,6 +26,13 @@ final class MotorFalso implements MotorReconhecimento
      */
     public array $analises = [];
 
+    /**
+     * Respostas de identificar(), na ordem; por padrão, um rosto sem candidatos.
+     *
+     * @var list<array<string, mixed>>
+     */
+    public array $identificacoes = [];
+
     /** @var array<int, array{foto_id: int, pessoa_id: int, modelo: string, vetor: string}> */
     public array $indice = [];
 
@@ -72,7 +79,7 @@ final class MotorFalso implements MotorReconhecimento
     {
         $this->registrar('identificar');
 
-        return [
+        return (array_shift($this->identificacoes) ?? []) + [
             'rostos'     => 1,
             'rosto'      => null,
             'qualidade'  => null,

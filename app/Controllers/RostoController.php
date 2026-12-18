@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use CodeIgniter\Exceptions\PageNotFoundException;
-use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\Shield\Entities\User;
 use LogicException;
@@ -18,13 +17,7 @@ use LogicException;
  */
 final class RostoController extends BaseController
 {
-    private const STATUS_POR_TIPO = [
-        'sucesso'       => 200,
-        'validacao'     => 422,
-        'regra_negocio' => 422,
-        'permissao'     => 403,
-        'inesperado'    => 503,
-    ];
+    use RespostaJson;
 
     public function cadastrar(int $pessoaId): string
     {
@@ -71,39 +64,6 @@ final class RostoController extends BaseController
         }
 
         return $this->responderJson($resultado);
-    }
-
-    /**
-     * Resposta JSON com o status do tipo de resultado e o token CSRF novo (ele muda a cada envio).
-     *
-     * @param array<string, mixed> $resultado
-     */
-    private function responderJson(array $resultado): ResponseInterface
-    {
-        return $this->response
-            ->setStatusCode(self::STATUS_POR_TIPO[$resultado['tipo']] ?? 500)
-            ->setHeader('X-CSRF-TOKEN', csrf_hash())
-            ->setHeader('Cache-Control', 'no-store')
-            ->setJSON($resultado);
-    }
-
-    private function lerArquivo(?UploadedFile $arquivo): ?string
-    {
-        if ($arquivo === null || ! $arquivo->isValid() || $arquivo->hasMoved()) {
-            return null;
-        }
-
-        $conteudo = file_get_contents($arquivo->getTempName());
-
-        return is_string($conteudo) && $conteudo !== '' ? $conteudo : null;
-    }
-
-    /**
-     * @return array{sucesso: bool, tipo: string, codigo: string, mensagem: string}
-     */
-    private function recusa(string $codigo, string $mensagem): array
-    {
-        return ['sucesso' => false, 'tipo' => 'validacao', 'codigo' => $codigo, 'mensagem' => $mensagem];
     }
 
     /**

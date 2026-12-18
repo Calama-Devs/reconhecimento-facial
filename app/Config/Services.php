@@ -10,6 +10,7 @@ use App\Services\AuditoriaAutenticacaoService;
 use App\Services\AuditoriaService;
 use App\Services\ContaService;
 use App\Services\CorreioService;
+use App\Services\IdentificacaoService;
 use App\Services\IndiceFacialService;
 use App\Services\MenuService;
 use App\Services\PessoaService;
@@ -107,6 +108,22 @@ class Services extends BaseService
         }
 
         return new IndiceFacialService(service('motorReconhecimento'), Database::connect());
+    }
+
+    public static function identificacao(bool $getShared = true): IdentificacaoService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('identificacao');
+        }
+
+        return new IdentificacaoService(
+            service('auditoria'),
+            Database::connect(),
+            service('cofreFotos'),
+            service('motorReconhecimento'),
+            service('indiceFacial'),
+            config('Reconhecimento'),
+        );
     }
 
     public static function rostos(bool $getShared = true): RostoService
