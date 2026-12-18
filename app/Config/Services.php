@@ -2,6 +2,7 @@
 
 namespace Config;
 
+use App\Libraries\CofreFotos;
 use App\Reconhecimento\MotorReconhecimento;
 use App\Reconhecimento\MotorServicoFacial;
 use App\Services\AcessoService;
@@ -74,6 +75,15 @@ class Services extends BaseService
         }
 
         return new ContaService(service('auditoria'), Database::connect(), service('passwords'));
+    }
+
+    public static function cofreFotos(bool $getShared = true): CofreFotos
+    {
+        if ($getShared) {
+            return static::getSharedInstance('cofreFotos');
+        }
+
+        return new CofreFotos(config('Fotos'));
     }
 
     /**
