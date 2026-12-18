@@ -125,10 +125,7 @@ $(function () {
         ultimaCaptura = performance.now();
         estaveis = 0;
         orientar('Conferindo a foto...', 'aguarde');
-
-        tela.toBlob(function (imagem) {
-            enviarParaAvaliacao(imagem, miniatura);
-        }, 'image/jpeg', 0.92);
+        enviarParaAvaliacao(Facial.paraJpeg(tela, 0.92), miniatura);
     }
 
     function enviarParaAvaliacao(imagem, miniatura) {

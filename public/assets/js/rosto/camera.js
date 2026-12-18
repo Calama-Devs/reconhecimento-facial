@@ -166,6 +166,22 @@ window.CameraFacial = (function () {
     };
 
     /**
+     * JPEG de um canvas, na hora. O toBlob do Chrome espera a página ficar ociosa, o que nunca
+     * acontece com o detector rodando: ele só comprimia depois de 1 s.
+     */
+    function paraJpeg(tela, qualidade) {
+        var url = tela.toDataURL('image/jpeg', qualidade);
+        var binario = window.atob(url.slice(url.indexOf(',') + 1));
+        var bytes = new Uint8Array(binario.length);
+
+        for (var i = 0; i < binario.length; i++) {
+            bytes[i] = binario.charCodeAt(i);
+        }
+
+        return new Blob([bytes], { type: 'image/jpeg' });
+    }
+
+    /**
      * Confere um quadro: um rosto só, do tamanho certo, no centro e de frente.
      *
      * @return {{ok: boolean, mensagem: string, caixa: (Object|undefined)}}
@@ -285,6 +301,7 @@ window.CameraFacial = (function () {
     return {
         Camera: Camera,
         conferirEnquadramento: conferirEnquadramento,
+        paraJpeg: paraJpeg,
         mensagemDeErro: mensagemDeErro,
         mensagemDoServidor: mensagemDoServidor,
         enviar: enviar
