@@ -1,0 +1,4 @@
+# Dependências só para os testes.
+-r requirements.txt
+pytest==9.2.0
+httpx2==2.18.1

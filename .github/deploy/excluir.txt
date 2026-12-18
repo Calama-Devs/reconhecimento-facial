@@ -13,3 +13,5 @@ phpcs.xml.dist
 phpstan.neon.dist
 README.md
 docs/
+# Até o passo de deploy do serviço facial (fase 2), ele não vai para o servidor.
+servico-facial/
