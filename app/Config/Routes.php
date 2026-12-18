@@ -15,4 +15,9 @@ $routes->post('logout', '\CodeIgniter\Shield\Controllers\LoginController::logout
 // Tudo o que está aqui dentro exige login.
 $routes->group('', ['filter' => 'session'], static function (RouteCollection $routes): void {
     $routes->get('/', 'PainelController::index', ['as' => 'painel']);
+
+    $routes->get('auditoria', 'AuditoriaController::index', [
+        'as'     => 'auditoria.index',
+        'filter' => 'permission:auditoria.consultar',
+    ]);
 });

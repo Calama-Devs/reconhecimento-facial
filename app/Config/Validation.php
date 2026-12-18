@@ -41,4 +41,40 @@ class Validation extends BaseConfig
     // --------------------------------------------------------------------
     // Rules
     // --------------------------------------------------------------------
+
+    // --------------------------------------------------------------------
+    // Grupos de regras do sistema
+    // --------------------------------------------------------------------
+
+    /**
+     * Filtros da consulta de auditoria (todos opcionais).
+     *
+     * @var array<string, array<string, array<string, string>|string>>
+     */
+    public array $filtrosAuditoria = [
+        'data_inicio' => [
+            'rules'  => 'permit_empty|valid_date[Y-m-d]',
+            'errors' => ['valid_date' => 'Informe a data inicial no formato dd/mm/aaaa.'],
+        ],
+        'data_fim' => [
+            'rules'  => 'permit_empty|valid_date[Y-m-d]',
+            'errors' => ['valid_date' => 'Informe a data final no formato dd/mm/aaaa.'],
+        ],
+        'modulo' => [
+            'rules'  => 'permit_empty|alpha_dash|max_length[50]',
+            'errors' => ['alpha_dash' => 'Módulo inválido.', 'max_length' => 'Módulo inválido.'],
+        ],
+        'acao' => [
+            'rules'  => 'permit_empty|alpha_dash|max_length[50]',
+            'errors' => ['alpha_dash' => 'Ação inválida.', 'max_length' => 'Ação inválida.'],
+        ],
+        'resultado' => [
+            'rules'  => 'permit_empty|in_list[concluida,recusada,erro]',
+            'errors' => ['in_list' => 'Resultado inválido.'],
+        ],
+        'usuario_id' => [
+            'rules'  => 'permit_empty|is_natural_no_zero',
+            'errors' => ['is_natural_no_zero' => 'Conta inválida.'],
+        ],
+    ];
 }

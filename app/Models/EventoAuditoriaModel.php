@@ -57,6 +57,11 @@ final class EventoAuditoriaModel extends Model
         'resultado' => ['in_list' => 'O resultado deve ser concluida, recusada ou erro.'],
     ];
 
+    /**
+     * Rótulos dos resultados, para a tela.
+     */
+    public const RESULTADOS = ['concluida' => 'Concluída', 'recusada' => 'Recusada', 'erro' => 'Erro'];
+
     protected $beforeUpdate = ['impedirAlteracao'];
     protected $beforeDelete = ['impedirAlteracao'];
 
@@ -66,5 +71,56 @@ final class EventoAuditoriaModel extends Model
     protected function impedirAlteracao(array $dados): never
     {
         throw new LogicException('Eventos de auditoria não podem ser alterados nem apagados.');
+    }
+
+    /**
+     * Aplica os filtros da consulta, já validados, e ordena do mais novo para o mais antigo.
+     * Traz o nome de usuário da conta como "conta".
+     *
+     * @param array<string, string> $filtros data_inicio e data_fim (Y-m-d), modulo, acao, resultado, usuario_id
+     */
+    public function filtrar(array $filtros): self
+    {
+        $this->select('eventos_auditoria.*, users.username AS conta')
+            ->join('users', 'users.id = eventos_auditoria.usuario_id', 'left');
+
+        if (($filtros['data_inicio'] ?? '') !== '') {
+            $this->where('eventos_auditoria.created_at >=', $filtros['data_inicio'] . ' 00:00:00');
+        }
+
+        if (($filtros['data_fim'] ?? '') !== '') {
+            $this->where('eventos_auditoria.created_at <=', $filtros['data_fim'] . ' 23:59:59.999999');
+        }
+
+        foreach (['modulo', 'acao', 'resultado', 'usuario_id'] as $campo) {
+            if (($filtros[$campo] ?? '') !== '') {
+                $this->where('eventos_auditoria.' . $campo, $filtros[$campo]);
+            }
+        }
+
+        return $this->orderBy('eventos_auditoria.id', 'DESC');
+    }
+
+    /**
+     * Valores que já aparecem na auditoria, para os campos de filtro.
+     *
+     * @return array{modulos: list<string>, acoes: list<string>, contas: list<array{id: string, username: string}>}
+     */
+    public function opcoesDeFiltro(): array
+    {
+        $distintos = fn (string $campo): array => array_column(
+            $this->builder()->distinct()->select($campo)->orderBy($campo)->get()->getResultArray(),
+            $campo
+        );
+
+        $contas = $this->db->table('users')
+            ->select('users.id, users.username')
+            ->join('eventos_auditoria', 'eventos_auditoria.usuario_id = users.id')
+            ->distinct()
+            ->orderBy('users.username')
+            ->get()
+            ->getResultArray();
+
+        return ['modulos' => $distintos('modulo'), 'acoes' => $distintos('acao'), 'contas' => $contas];
     }
 }

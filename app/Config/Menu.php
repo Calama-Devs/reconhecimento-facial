@@ -31,5 +31,13 @@ class Menu extends BaseConfig
             'icone'       => 'mdi mdi-home text-primary',
             'permissao'   => null,
         ],
+        [
+            'categoria'   => 'Administração',
+            'titulo'      => 'Auditoria',
+            'rota'        => 'auditoria.index',
+            'padraoAtivo' => 'auditoria*',
+            'icone'       => 'mdi mdi-history text-warning',
+            'permissao'   => 'auditoria.consultar',
+        ],
     ];
 }
