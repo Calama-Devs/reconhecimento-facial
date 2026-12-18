@@ -1,0 +1,46 @@
+/* Estilos próprios do Sistema de Acesso, por cima do Corona modern-vertical. */
+
+html,
+body,
+.container-scroller {
+    min-height: 100%;
+}
+
+body {
+    background-color: #000;
+}
+
+.sidebar .nav .nav-item .nav-link .menu-title {
+    font-size: 12px;
+}
+
+/* === Login === */
+
+.login-cartao {
+    min-height: 100vh;
+    background-color: #191c24;
+}
+
+.login-logo {
+    width: 36px;
+    height: auto;
+}
+
+.login-campo-senha {
+    padding-right: 3rem;
+}
+
+.login-apresentacao {
+    max-width: 600px;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+}
+
+.login-apresentacao-nota {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    line-height: 1.6;
+}

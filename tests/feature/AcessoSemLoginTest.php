@@ -39,6 +39,17 @@ final class AcessoSemLoginTest extends CIUnitTestCase
         $this->assertStringContainsString('name="password"', (string) $resposta->getBody());
     }
 
+    public function testTelaDeLoginUsaLayoutProprioSemCodigoInline(): void
+    {
+        $html = (string) $this->get('login')->getBody();
+
+        $this->assertStringContainsString('Sistema de Acesso', $html);
+        $this->assertStringContainsString('assets/js/autenticacao/login.js?v=', $html);
+        $this->assertStringNotContainsString('name="remember"', $html);
+        $this->assertStringNotContainsString('cdn.', $html);
+        $this->assertDoesNotMatchRegularExpression('/\sstyle="|\son[a-z]+="|<script>/i', $html);
+    }
+
     public function testRotaDeCadastroAbertoNaoExiste(): void
     {
         $this->expectException(PageNotFoundException::class);
