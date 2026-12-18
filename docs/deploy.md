@@ -23,17 +23,21 @@ Dois deploys nunca rodam ao mesmo tempo: um push novo espera o anterior terminar
 
 1. Instala as dependências de produção (`composer install --no-dev`) no próprio GitHub.
 2. Prepara o acesso SSH com a chave de deploy.
-3. **Confere a configuração do servidor:** se o `.env` do servidor não tiver `auditoria.chave`
-   (64 caracteres hexadecimais), o deploy para aqui, antes de mexer em qualquer arquivo.
+3. **Confere a configuração do servidor:** se o `.env` do servidor não tiver `auditoria.chave` e
+   `FOTOS_CHAVE` (64 caracteres hexadecimais cada) e `servicofacial.chave` (32 caracteres ou mais),
+   o deploy para aqui, antes de mexer em qualquer arquivo.
 4. **Envia os arquivos** com `rsync --delete`, exceto os listados em `.github/deploy/excluir.txt`
    (`.env`, `writable/`, testes, configurações de ferramentas). O que existe só no servidor, como
    o `.env` e as fotos em `writable/`, nunca é apagado nem sobrescrito.
 5. **Roda as migrations** (`php spark migrate --all`).
-6. **Verifica a cadeia da auditoria** (`php spark auditoria:verificar`). Se a cadeia estiver
+6. **Atualiza o serviço facial** (`servico-facial/sistema/atualizar.sh`): ambiente Python,
+   dependências (só quando o `requirements.txt` muda), modelos conferidos pelo SHA-256, unidade do
+   systemd, reinício e índice preenchido (`facial:sincronizar`). Se o índice não bater, o deploy falha.
+7. **Verifica a cadeia da auditoria** (`php spark auditoria:verificar`). Se a cadeia estiver
    quebrada, o deploy falha e avisa.
-7. **Confere se o site responde:** a tela de login devolve 200 e a página inicial, sem sessão,
+8. **Confere se o site responde:** a tela de login devolve 200 e a página inicial, sem sessão,
    redireciona para o login.
-8. Apaga a chave SSH do ambiente do GitHub.
+9. Apaga a chave SSH do ambiente do GitHub.
 
 Para acompanhar: aba **Actions** do repositório. Uma falha em qualquer passo deixa o job vermelho
 e o GitHub avisa por e-mail quem fez o push.
@@ -71,6 +75,8 @@ Criado à mão uma única vez, com permissão `600`. O modelo é o `.env.example
 - `database.default.*` com o banco e o usuário criados no CloudPanel
 - `encryption.key` própria (gerada com `php spark key:generate`)
 - `auditoria.chave` própria (64 caracteres hexadecimais)
+- `FOTOS_CHAVE` própria (64 caracteres hexadecimais), que cifra as fotos de rosto
+- `servicofacial.chave` própria (64 caracteres hexadecimais), que o PHP e o serviço facial usam
 - `email.fromEmail`, `email.SMTPHost`, `email.SMTPUser`, `email.SMTPPass`, `email.SMTPPort` e
   `email.SMTPCrypto` da conta que envia os e-mails do sistema
 
@@ -78,15 +84,40 @@ Sem o e-mail funcionando, superadmin e administrador não conseguem entrar: o lo
 código enviado por e-mail, e em produção isso não pode ser desligado. Configure e teste o envio
 antes de publicar, e mantenha ao menos um superadmin com acesso à caixa de e-mail cadastrada.
 
-Guarde uma cópia de `encryption.key` e de `auditoria.chave` fora do servidor, num gerenciador de
-senhas. Sem a `auditoria.chave`, não dá mais para verificar a auditoria antiga. Nenhuma das duas
-pode ser trocada depois que o sistema estiver em uso.
+As chaves são geradas no próprio servidor, sem aparecer na tela, por exemplo:
+
+```bash
+printf '\nFOTOS_CHAVE = %s\n' "$(openssl rand -hex 32)" >> .env
+```
+
+Guarde uma cópia de `encryption.key`, `auditoria.chave` e `FOTOS_CHAVE` fora do servidor, num
+gerenciador de senhas. Sem a `auditoria.chave`, não dá mais para verificar a auditoria antiga; sem a
+`FOTOS_CHAVE`, todas as fotos de rosto ficam ilegíveis. Nenhuma das três pode ser trocada depois que
+o sistema estiver em uso. A `servicofacial.chave` pode ser trocada a qualquer momento: basta
+reiniciar o serviço facial depois.
 
 ### Banco de dados
 
 As migrations criam gatilhos (triggers) que protegem a auditoria. O usuário do banco da aplicação
 precisa poder criar gatilhos: com o log binário desligado (padrão do CloudPanel) isso já funciona.
 Se o log binário estiver ligado, é preciso `log_bin_trust_function_creators = 1` no MySQL.
+
+### Serviço facial
+
+O serviço em Python (`servico-facial/`) roda como serviço do systemd do usuário do site
+(`servico-facial-rf.service`), ouvindo só em `127.0.0.1:8765`. Ele não guarda imagens e começa com o
+índice vazio: ao subir, o próprio systemd roda `facial:sincronizar` para preenchê-lo.
+
+- `servico-facial/sistema/iniciar.sh` lê a `servicofacial.chave` do `.env` do sistema e sobe o Uvicorn.
+- O ambiente Python (`.venv/`), os modelos (`modelos/`) e a imagem de teste ficam só no servidor;
+  o deploy não os envia nem os apaga.
+- O "linger" do usuário faz o serviço subir junto com o servidor, sem ninguém logado.
+
+Pré-requisitos, uma vez só, como root:
+
+```bash
+apt-get install -y python3.12-venv && loginctl enable-linger ifrocalama-rf
+```
 
 ## Primeira instalação
 
@@ -95,8 +126,9 @@ Se o log binário estiver ligado, é preciso `log_bin_trust_function_creators = 
 3. Colocar a chave pública de deploy no `authorized_keys` do usuário do site.
 4. Cadastrar os três segredos do GitHub.
 5. Criar o `.env` de produção (seção anterior).
-6. Fazer o primeiro push (ou rodar o workflow de novo na aba Actions).
-7. Criar o primeiro superadministrador pelo terminal do servidor:
+6. Rodar como root os pré-requisitos do serviço facial (seção anterior).
+7. Fazer o primeiro push (ou rodar o workflow de novo na aba Actions).
+8. Criar o primeiro superadministrador pelo terminal do servidor:
 
    ```bash
    php8.5 spark shield:user create -g superadmin
@@ -122,4 +154,8 @@ No servidor, na pasta do site:
 php8.5 spark migrate:status        # migrations aplicadas
 php8.5 spark auditoria:verificar   # integridade da cadeia da auditoria
 ls writable/logs/                  # logs de erro do dia, se houver
+php8.5 spark facial:sincronizar    # índice do serviço facial igual ao banco
+php8.5 spark laboratorio:carga     # tempos de identificação (p50, p95, maior)
+systemctl --user status servico-facial-rf          # o serviço facial está no ar?
+journalctl --user -u servico-facial-rf -n 50       # últimas mensagens do serviço facial
 ```

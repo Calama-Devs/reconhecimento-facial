@@ -224,14 +224,18 @@ jobs:
           chmod 600 ~/.ssh/known_hosts
 
       - name: Conferir configuração do servidor
-        # Sem a chave da auditoria, todo login falharia: para antes de mexer nos arquivos.
+        # Sem as chaves, os logins, as fotos ou o serviço facial falhariam: para antes de mexer nos arquivos.
         env:
           DEPLOY_SERVIDOR: ${{ secrets.DEPLOY_SERVIDOR }}
         run: |
           ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-            "$DEPLOY_USUARIO@$DEPLOY_SERVIDOR" \
-            "grep -qE '^auditoria\.chave[[:space:]]*=[[:space:]]*.?[0-9a-fA-F]{64}' $DEPLOY_PASTA/.env" \
-            || { echo 'Falta auditoria.chave (64 caracteres hexadecimais) no .env do servidor.'; exit 1; }
+            "$DEPLOY_USUARIO@$DEPLOY_SERVIDOR" "cd $DEPLOY_PASTA && \
+              { grep -qE '^auditoria\.chave[[:space:]]*=[[:space:]]*.?[0-9a-fA-F]{64}' .env \
+                || { echo 'Falta auditoria.chave (64 caracteres hexadecimais) no .env do servidor.'; exit 1; }; } && \
+              { grep -qE '^FOTOS_CHAVE[[:space:]]*=[[:space:]]*.?[0-9a-fA-F]{64}' .env \
+                || { echo 'Falta FOTOS_CHAVE (64 caracteres hexadecimais) no .env do servidor.'; exit 1; }; } && \
+              { grep -qE '^servicofacial\.chave[[:space:]]*=[[:space:]]*.?[^[:space:]]{32}' .env \
+                || { echo 'Falta servicofacial.chave (32 caracteres ou mais) no .env do servidor.'; exit 1; }; }"
 
       - name: Enviar arquivos
         env:
@@ -249,6 +253,15 @@ jobs:
           ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
             "$DEPLOY_USUARIO@$DEPLOY_SERVIDOR" \
             "cd $DEPLOY_PASTA && mkdir -p writable/cache writable/logs writable/session writable/uploads writable/debugbar && $DEPLOY_PHP spark migrate --all"
+
+      - name: Atualizar o serviço facial
+        # Ambiente Python, modelos, unidade do systemd, reinício e índice preenchido.
+        env:
+          DEPLOY_SERVIDOR: ${{ secrets.DEPLOY_SERVIDOR }}
+        run: |
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USUARIO@$DEPLOY_SERVIDOR" \
+            "PHP_BIN=$DEPLOY_PHP bash $DEPLOY_PASTA/servico-facial/sistema/atualizar.sh"
 
       - name: Verificar a cadeia da auditoria
         env:

@@ -1,0 +1,20 @@
+# Serviço facial do Sistema de Acesso, como serviço do systemd do usuário do site.
+# Instalado e reiniciado pelo atualizar.sh; sobe com o servidor graças ao "linger" do usuário.
+[Unit]
+Description=Serviço facial do Sistema de Acesso (rf.ifrocalama.com)
+After=network-online.target
+
+[Service]
+Type=exec
+ExecStart=/bin/bash %h/htdocs/rf.ifrocalama.com/servico-facial/sistema/iniciar.sh
+# O índice começa vazio: preenche assim que o serviço responde. Se falhar, o serviço segue no ar
+# e a próxima identificação no laboratório confere o índice de novo.
+ExecStartPost=-/bin/bash %h/htdocs/rf.ifrocalama.com/servico-facial/sistema/sincronizar.sh
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=90
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target
