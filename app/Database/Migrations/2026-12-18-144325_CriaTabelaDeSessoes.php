@@ -22,7 +22,7 @@ class CriaTabelaDeSessoes extends Migration
         ]);
         $this->forge->addKey('id', true);
         $this->forge->addKey('timestamp');
-        $this->forge->createTable('sessoes', true, ['ENGINE' => 'InnoDB']);
+        $this->forge->createTable('sessoes', true);
     }
 
     public function down(): void
