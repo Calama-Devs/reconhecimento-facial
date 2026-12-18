@@ -10,6 +10,7 @@ use App\Services\AuditoriaAutenticacaoService;
 use App\Services\AuditoriaService;
 use App\Services\ContaService;
 use App\Services\CorreioService;
+use App\Services\IndiceFacialService;
 use App\Services\MenuService;
 use App\Services\PessoaService;
 use App\Services\RecuperacaoSenhaService;
@@ -96,6 +97,15 @@ class Services extends BaseService
         }
 
         return new MotorServicoFacial(config('ServicoFacial'), Services::curlrequest([], null, null, false));
+    }
+
+    public static function indiceFacial(bool $getShared = true): IndiceFacialService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('indiceFacial');
+        }
+
+        return new IndiceFacialService(service('motorReconhecimento'), Database::connect());
     }
 
     public static function pessoas(bool $getShared = true): PessoaService
