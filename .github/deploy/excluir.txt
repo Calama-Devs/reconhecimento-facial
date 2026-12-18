@@ -1,0 +1,14 @@
+# Itens que o deploy não envia ao servidor.
+# Os que existem só no servidor (.env e writable/) ficam protegidos: o rsync não apaga o que é excluído.
+.git/
+.github/
+tests/
+writable/
+.env
+.env.*
+.gitattributes
+.gitignore
+phpunit.dist.xml
+phpcs.xml.dist
+phpstan.neon.dist
+README.md

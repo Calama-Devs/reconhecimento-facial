@@ -1,0 +1,206 @@
+name: Validar e publicar
+
+# Em pull request: só valida.
+# Em push na main: valida e, se tudo passar, publica em https://rf.ifrocalama.com.
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+env:
+  COMPOSER_NO_INTERACTION: '1'
+  PHP_VERSION: '8.5'
+  PHP_EXTENSIONS: intl, mbstring, json, mysqlnd, mysqli, sqlite3, sodium
+
+jobs:
+  qualidade:
+    name: Qualidade de código
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          tools: composer:v2
+          coverage: none
+
+      - name: Instalar dependências
+        run: composer install --prefer-dist --no-progress
+
+      - name: Verificar padrão PSR-12
+        run: vendor/bin/phpcs
+
+      - name: Executar análise estática com PHPStan
+        if: always()
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=github
+
+  testes:
+    name: Testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: testes
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          tools: composer:v2
+          coverage: none
+
+      - name: Instalar dependências
+        run: composer install --prefer-dist --no-progress
+
+      - name: Rodar testes automatizados
+        env:
+          database.tests.hostname: 127.0.0.1
+          database.tests.database: testes
+          database.tests.username: root
+          database.tests.password: root
+          database.tests.DBDriver: MySQLi
+          database.tests.DBPrefix: teste_
+          database.tests.port: 3306
+        run: vendor/bin/phpunit --no-coverage
+
+  seguranca:
+    name: Segurança e dependências
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - name: Procurar arquivos sensíveis no repositório
+        run: |
+          proibidos=$(git ls-files | grep -iE '(^|/)\.env($|\.)|\.(sql|sql\.gz|dump|bak|zip|rar|7z|tar|tgz|pem|key|crt|p12|pfx|ppk|onnx)$|(^|/)id_(rsa|ed25519)|^writable/fotos/.+' | grep -vE '(^|/)\.env\.example$|^docs/sql/.+\.sql$|^writable/fotos/(index\.html|\.htaccess)$' || true)
+          if [ -n "$proibidos" ]; then
+            echo "Erro: o repositório contém arquivos sensíveis ou indevidos:"
+            echo "$proibidos"
+            exit 1
+          fi
+          echo "Nenhum arquivo sensível encontrado."
+
+      - name: Configurar PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          tools: composer:v2
+          coverage: none
+
+      - name: Validar composer.json
+        run: composer validate --strict
+
+      - name: Auditar vulnerabilidades das dependências
+        run: composer audit --locked
+
+  publicar:
+    name: Publicar em produção
+    needs: [qualidade, testes, seguranca]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: producao
+      url: https://rf.ifrocalama.com
+    concurrency:
+      group: publicar-producao
+      cancel-in-progress: false
+    env:
+      DEPLOY_USUARIO: ifrocalama-rf
+      DEPLOY_PASTA: htdocs/rf.ifrocalama.com
+      DEPLOY_PHP: php8.5
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          tools: composer:v2
+          coverage: none
+
+      - name: Instalar dependências de produção
+        run: composer install --no-dev --prefer-dist --no-progress --optimize-autoloader
+
+      - name: Preparar acesso SSH
+        env:
+          DEPLOY_CHAVE_SSH: ${{ secrets.DEPLOY_CHAVE_SSH }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_CHAVE_SSH" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Enviar arquivos
+        env:
+          DEPLOY_SERVIDOR: ${{ secrets.DEPLOY_SERVIDOR }}
+        run: |
+          rsync -az --delete --delay-updates \
+            --exclude-from=.github/deploy/excluir.txt \
+            -e "ssh -i $HOME/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+            ./ "$DEPLOY_USUARIO@$DEPLOY_SERVIDOR:$DEPLOY_PASTA/"
+
+      - name: Rodar migrations
+        env:
+          DEPLOY_SERVIDOR: ${{ secrets.DEPLOY_SERVIDOR }}
+        run: |
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USUARIO@$DEPLOY_SERVIDOR" \
+            "cd $DEPLOY_PASTA && mkdir -p writable/cache writable/logs writable/session writable/uploads writable/debugbar && $DEPLOY_PHP spark migrate --all"
+
+      - name: Conferir se o site responde
+        run: |
+          for tentativa in 1 2 3; do
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' https://rf.ifrocalama.com/)
+            echo "Tentativa $tentativa: HTTP $codigo"
+            [ "$codigo" = "200" ] && exit 0
+            sleep 5
+          done
+          exit 1
+
+      - name: Apagar chave SSH
+        if: always()
+        run: rm -f ~/.ssh/deploy
