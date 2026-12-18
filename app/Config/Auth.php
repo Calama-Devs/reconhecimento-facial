@@ -77,7 +77,7 @@ class Auth extends ShieldAuth
         'register'          => '/',
         'login'             => '/',
         'logout'            => 'login',
-        'force_reset'       => '/',
+        'force_reset'       => 'minha-senha',
         'permission_denied' => '/',
         'group_denied'      => '/',
     ];

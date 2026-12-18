@@ -14,10 +14,17 @@ $routes->post('logout', '\CodeIgniter\Shield\Controllers\LoginController::logout
 
 // Tudo o que está aqui dentro exige login.
 $routes->group('', ['filter' => 'session'], static function (RouteCollection $routes): void {
-    $routes->get('/', 'PainelController::index', ['as' => 'painel']);
+    // Troca da própria senha: única tela liberada enquanto a senha temporária não for trocada.
+    $routes->get('minha-senha', 'SenhaController::index', ['as' => 'senha.index']);
+    $routes->post('minha-senha', 'SenhaController::atualizar', ['as' => 'senha.atualizar', 'filter' => 'auth-rates']);
 
-    $routes->get('auditoria', 'AuditoriaController::index', [
-        'as'     => 'auditoria.index',
-        'filter' => 'permission:auditoria.consultar',
-    ]);
+    // force-reset: com senha temporária, a conta é levada para minha-senha.
+    $routes->group('', ['filter' => 'force-reset'], static function (RouteCollection $routes): void {
+        $routes->get('/', 'PainelController::index', ['as' => 'painel']);
+
+        $routes->get('auditoria', 'AuditoriaController::index', [
+            'as'     => 'auditoria.index',
+            'filter' => 'permission:auditoria.consultar',
+        ]);
+    });
 });

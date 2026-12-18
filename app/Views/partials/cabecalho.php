@@ -24,6 +24,17 @@
                     <div class="dropdown-menu dropdown-menu-end navbar-dropdown preview-list" aria-labelledby="menu-conta">
                         <h6 class="p-3 mb-0">Conta</h6>
                         <div class="dropdown-divider"></div>
+                        <a class="dropdown-item preview-item" href="<?= esc(url_to('senha.index'), 'attr') ?>">
+                            <div class="preview-thumbnail">
+                                <div class="preview-icon bg-dark rounded-circle">
+                                    <i class="mdi mdi-lock-reset text-primary" aria-hidden="true"></i>
+                                </div>
+                            </div>
+                            <div class="preview-item-content">
+                                <p class="preview-subject mb-1">Minha senha</p>
+                            </div>
+                        </a>
+                        <div class="dropdown-divider"></div>
                         <form action="<?= esc(url_to('logout'), 'attr') ?>" method="post">
                             <?= csrf_field() ?>
                             <button type="submit" id="botao-sair" class="dropdown-item preview-item">

@@ -58,3 +58,8 @@ body {
 .card .card-title {
     text-transform: none;
 }
+
+/* O Bootstrap pinta o texto de ajuda dos campos de cinza-escuro, invisível no tema escuro. */
+.form-text {
+    color: #6c7293;
+}

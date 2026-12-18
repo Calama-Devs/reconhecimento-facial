@@ -7,6 +7,7 @@ use CodeIgniter\Validation\StrictRules\CreditCardRules;
 use CodeIgniter\Validation\StrictRules\FileRules;
 use CodeIgniter\Validation\StrictRules\FormatRules;
 use CodeIgniter\Validation\StrictRules\Rules;
+use CodeIgniter\Shield\Authentication\Passwords\ValidationRules as PasswordRules;
 
 class Validation extends BaseConfig
 {
@@ -25,6 +26,7 @@ class Validation extends BaseConfig
         FormatRules::class,
         FileRules::class,
         CreditCardRules::class,
+        PasswordRules::class,
     ];
 
     /**
@@ -45,6 +47,29 @@ class Validation extends BaseConfig
     // --------------------------------------------------------------------
     // Grupos de regras do sistema
     // --------------------------------------------------------------------
+
+    /**
+     * Troca da própria senha. Sem trim nem regra de formato: a senha vale como foi digitada.
+     *
+     * @var array<string, array<string, array<string, string>|string>>
+     */
+    public array $trocaSenha = [
+        'senha_atual' => [
+            'rules'  => 'required',
+            'errors' => ['required' => 'Informe a senha atual.'],
+        ],
+        'nova_senha' => [
+            'rules'  => 'required|max_byte[72]|strong_password',
+            'errors' => ['required' => 'Informe a nova senha.', 'max_byte' => 'A nova senha é longa demais.'],
+        ],
+        'confirmacao_senha' => [
+            'rules'  => 'required|matches[nova_senha]',
+            'errors' => [
+                'required' => 'Repita a nova senha.',
+                'matches'  => 'A confirmação não confere com a nova senha.',
+            ],
+        ],
+    ];
 
     /**
      * Filtros da consulta de auditoria (todos opcionais).

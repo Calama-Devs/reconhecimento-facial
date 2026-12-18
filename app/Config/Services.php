@@ -4,6 +4,7 @@ namespace Config;
 
 use App\Services\AuditoriaAutenticacaoService;
 use App\Services\AuditoriaService;
+use App\Services\ContaService;
 use App\Services\MenuService;
 use CodeIgniter\Config\BaseService;
 
@@ -60,6 +61,15 @@ class Services extends BaseService
     /**
      * Auditoria de login, falha de login e logout (ligada em Config\Events).
      */
+    public static function contas(bool $getShared = true): ContaService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('contas');
+        }
+
+        return new ContaService(service('auditoria'), Database::connect(), service('passwords'));
+    }
+
     public static function auditoriaAutenticacao(bool $getShared = true): AuditoriaAutenticacaoService
     {
         if ($getShared) {
