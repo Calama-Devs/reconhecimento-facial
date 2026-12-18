@@ -72,6 +72,22 @@ class Validation extends BaseConfig
     ];
 
     /**
+     * Filtros da lista de contas (todos opcionais).
+     *
+     * @var array<string, array<string, array<string, string>|string>>
+     */
+    public array $filtrosContas = [
+        'pesquisa' => [
+            'rules'  => 'permit_empty|max_length[100]',
+            'errors' => ['max_length' => 'A pesquisa pode ter no máximo 100 caracteres.'],
+        ],
+        'situacao' => [
+            'rules'  => 'permit_empty|in_list[ativas,inativas,todas]',
+            'errors' => ['in_list' => 'Situação inválida.'],
+        ],
+    ];
+
+    /**
      * Filtros da consulta de auditoria (todos opcionais).
      *
      * @var array<string, array<string, array<string, string>|string>>

@@ -22,6 +22,11 @@ $routes->group('', ['filter' => 'session'], static function (RouteCollection $ro
     $routes->group('', ['filter' => 'force-reset'], static function (RouteCollection $routes): void {
         $routes->get('/', 'PainelController::index', ['as' => 'painel']);
 
+        $routes->get('contas', 'ContaController::index', [
+            'as'     => 'contas.index',
+            'filter' => 'permission:contas.consultar',
+        ]);
+
         $routes->get('auditoria', 'AuditoriaController::index', [
             'as'     => 'auditoria.index',
             'filter' => 'permission:auditoria.consultar',

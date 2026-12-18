@@ -33,6 +33,14 @@ class Menu extends BaseConfig
         ],
         [
             'categoria'   => 'Administração',
+            'titulo'      => 'Contas',
+            'rota'        => 'contas.index',
+            'padraoAtivo' => 'contas*',
+            'icone'       => 'mdi mdi-account-multiple text-info',
+            'permissao'   => 'contas.consultar',
+        ],
+        [
+            'categoria'   => 'Administração',
             'titulo'      => 'Auditoria',
             'rota'        => 'auditoria.index',
             'padraoAtivo' => 'auditoria*',
