@@ -2,6 +2,7 @@
 
 namespace Config;
 
+use App\Services\AuditoriaService;
 use App\Services\MenuService;
 use CodeIgniter\Config\BaseService;
 
@@ -41,5 +42,17 @@ class Services extends BaseService
         }
 
         return new MenuService($configuracao);
+    }
+
+    /**
+     * Auditoria só de inclusão com encadeamento de hash: service('auditoria')->registrar([...]).
+     */
+    public static function auditoria(bool $getShared = true): AuditoriaService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('auditoria');
+        }
+
+        return new AuditoriaService();
     }
 }
