@@ -6,6 +6,7 @@ use CodeIgniter\Debug\Toolbar\Collectors\Database;
 use CodeIgniter\Events\Events;
 use CodeIgniter\Exceptions\FrameworkException;
 use CodeIgniter\HotReloader\HotReloader;
+use CodeIgniter\Shield\Entities\User;
 
 /*
  * --------------------------------------------------------------------
@@ -55,4 +56,21 @@ Events::on('pre_system', static function (): void {
             });
         }
     }
+});
+
+/*
+ * --------------------------------------------------------------------
+ * Auditoria da autenticação (eventos do Shield)
+ * --------------------------------------------------------------------
+ */
+Events::on('login', static function (User $usuario): void {
+    service('auditoriaAutenticacao')->registrarLogin($usuario);
+});
+
+Events::on('failedLogin', static function (array $credenciais): void {
+    service('auditoriaAutenticacao')->registrarFalhaLogin($credenciais);
+});
+
+Events::on('logout', static function (User $usuario): void {
+    service('auditoriaAutenticacao')->registrarLogout($usuario);
 });

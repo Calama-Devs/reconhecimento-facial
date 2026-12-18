@@ -2,6 +2,7 @@
 
 namespace Config;
 
+use App\Services\AuditoriaAutenticacaoService;
 use App\Services\AuditoriaService;
 use App\Services\MenuService;
 use CodeIgniter\Config\BaseService;
@@ -54,5 +55,17 @@ class Services extends BaseService
         }
 
         return new AuditoriaService();
+    }
+
+    /**
+     * Auditoria de login, falha de login e logout (ligada em Config\Events).
+     */
+    public static function auditoriaAutenticacao(bool $getShared = true): AuditoriaAutenticacaoService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('auditoriaAutenticacao');
+        }
+
+        return new AuditoriaAutenticacaoService(service('auditoria'));
     }
 }
