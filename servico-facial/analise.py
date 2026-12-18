@@ -9,11 +9,13 @@ from __future__ import annotations
 import base64
 import math
 import time
+from dataclasses import asdict, dataclass
 
 import cv2
 import numpy as np
 
 from configuracao import LADO_MAXIMO_IMAGEM
+from indice import DIMENSOES, Indice
 from modelos_faciais import RECONHECIMENTO, MotorFacial
 
 # As imagens maiores são reduzidas antes da detecção: o recorte enviado pelo navegador já tem
@@ -105,10 +107,20 @@ def medir_qualidade(imagem: np.ndarray, rosto: np.ndarray, recorte: np.ndarray) 
     }
 
 
-def analisar(motor: MotorFacial, conteudo: bytes) -> dict[str, object]:
-    """Analisa o maior rosto da imagem e devolve o vetor normalizado (float32, em base64)."""
-    cronometro = Cronometro()
+@dataclass
+class Exame:
+    """Resultado interno da análise do maior rosto de uma imagem."""
 
+    rostos: int
+    largura: int
+    altura: int
+    principal: np.ndarray | None = None
+    vetor: np.ndarray | None = None
+    qualidade: dict[str, float] | None = None
+
+
+def examinar(motor: MotorFacial, conteudo: bytes, cronometro: Cronometro) -> Exame:
+    """Decodifica, detecta, alinha o maior rosto, extrai o vetor normalizado e mede a qualidade."""
     imagem = reduzir(decodificar(conteudo))
     altura, largura = imagem.shape[:2]
     cronometro.marcar("decodificacao")
@@ -119,7 +131,7 @@ def analisar(motor: MotorFacial, conteudo: bytes) -> dict[str, object]:
         cronometro.marcar("deteccao")
 
         if rostos is None or len(rostos) == 0:
-            return {"rostos": 0, "rosto": None, "qualidade": None, "vetor": None, "tempos": cronometro.tempos()}
+            return Exame(rostos=0, largura=largura, altura=altura)
 
         principal = max(rostos, key=lambda rosto: rosto[2] * rosto[3])
         recorte = motor.reconhecedor.alignCrop(imagem, principal)
@@ -132,18 +144,57 @@ def analisar(motor: MotorFacial, conteudo: bytes) -> dict[str, object]:
     qualidade = medir_qualidade(imagem, principal, recorte)
     cronometro.marcar("qualidade")
 
-    x, y, largura_rosto, altura_rosto = (int(round(float(valor))) for valor in principal[:4])
+    return Exame(len(rostos), largura, altura, principal, vetor, qualidade)
+
+
+def descrever_rosto(exame: Exame) -> dict[str, object] | None:
+    if exame.principal is None:
+        return None
+
+    x, y, largura, altura = (int(round(float(valor))) for valor in exame.principal[:4])
 
     return {
-        "rostos": len(rostos),
-        "rosto": {
-            "caixa": {"x": x, "y": y, "largura": largura_rosto, "altura": altura_rosto},
-            "confianca": round(float(principal[14]), 4),
-        },
-        "qualidade": qualidade,
-        "imagem": {"largura": largura, "altura": altura},
+        "caixa": {"x": x, "y": y, "largura": largura, "altura": altura},
+        "confianca": round(float(exame.principal[14]), 4),
+    }
+
+
+def analisar(motor: MotorFacial, conteudo: bytes) -> dict[str, object]:
+    """Rostos, qualidade e vetor do maior rosto (float32 little-endian em base64), para cadastro."""
+    cronometro = Cronometro()
+    exame = examinar(motor, conteudo, cronometro)
+    vetor = None
+
+    if exame.vetor is not None:
+        vetor = base64.b64encode(exame.vetor.astype("<f4").tobytes()).decode("ascii")
+
+    return {
+        "rostos": exame.rostos,
+        "rosto": descrever_rosto(exame),
+        "qualidade": exame.qualidade,
+        "imagem": {"largura": exame.largura, "altura": exame.altura},
         "modelo": RECONHECIMENTO.nome,
-        "dimensoes": int(vetor.size),
-        "vetor": base64.b64encode(vetor.astype("<f4").tobytes()).decode("ascii"),
+        "dimensoes": DIMENSOES,
+        "vetor": vetor,
+        "tempos": cronometro.tempos(),
+    }
+
+
+def identificar(motor: MotorFacial, indice: Indice, conteudo: bytes, quantidade: int) -> dict[str, object]:
+    """As pessoas mais parecidas com o maior rosto da imagem. A decisão fica com o app web."""
+    cronometro = Cronometro()
+    exame = examinar(motor, conteudo, cronometro)
+    candidatos = []
+
+    if exame.vetor is not None:
+        candidatos = indice.buscar(exame.vetor, quantidade)
+        cronometro.marcar("busca")
+
+    return {
+        "rostos": exame.rostos,
+        "rosto": descrever_rosto(exame),
+        "qualidade": exame.qualidade,
+        "modelo": RECONHECIMENTO.nome,
+        "candidatos": [asdict(candidato) for candidato in candidatos],
         "tempos": cronometro.tempos(),
     }

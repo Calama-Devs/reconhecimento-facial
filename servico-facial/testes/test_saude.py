@@ -9,10 +9,11 @@ def test_saude_com_chave_informa_os_modelos(cliente: TestClient, cabecalhos: dic
     resposta = cliente.get("/saude", headers=cabecalhos)
 
     assert resposta.status_code == 200
-    assert resposta.json() == {
-        "situacao": "ok",
-        "modelos": {"deteccao": "YuNet 2023mar", "reconhecimento": "SFace 2021dec"},
-    }
+    dados = resposta.json()
+    assert dados["situacao"] == "ok"
+    assert dados["modelos"] == {"deteccao": "YuNet 2023mar", "reconhecimento": "SFace 2021dec"}
+    assert dados["indice"]["vetores"] == 0
+    assert dados["indice"]["pessoas"] == 0
 
 
 def test_saude_sem_chave_e_recusada(cliente: TestClient) -> None:
