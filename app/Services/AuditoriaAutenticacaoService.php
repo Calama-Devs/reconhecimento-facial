@@ -33,6 +33,11 @@ final class AuditoriaAutenticacaoService
         $this->registrar(null, 'entrar', 'Tentativa de login recusada.', 'recusada', $this->contaAlvo($credenciais));
     }
 
+    public function registrarFalhaSegundoFator(User $usuario): void
+    {
+        $this->registrar(null, 'segundo_fator', 'Código de acesso incorreto.', 'recusada', (int) $usuario->id);
+    }
+
     public function registrarLogout(User $usuario): void
     {
         $this->registrar((int) $usuario->id, 'sair', 'Logout realizado.', 'concluida', (int) $usuario->id);

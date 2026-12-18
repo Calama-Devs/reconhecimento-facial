@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Config;
 
+use App\Authentication\SegundoFatorEmail;
 use CodeIgniter\Shield\Config\Auth as ShieldAuth;
 use CodeIgniter\Shield\Authentication\Actions\ActionInterface;
 use CodeIgniter\Shield\Authentication\AuthenticatorInterface;
@@ -105,8 +106,21 @@ class Auth extends ShieldAuth
      */
     public array $actions = [
         'register' => null,
-        'login'    => null,
+        'login'    => SegundoFatorEmail::class,
     ];
+
+    /**
+     * Grupos cujas contas confirmam o login com um código enviado por e-mail.
+     *
+     * @var list<string>
+     */
+    public array $gruposComSegundoFator = ['superadmin', 'administrador'];
+
+    /**
+     * Só vale em development: false desliga o segundo fator no Laragon.
+     * Em produção e nos testes o segundo fator é sempre exigido.
+     */
+    public bool $exigirSegundoFatorEmDesenvolvimento = true;
 
     /**
      * --------------------------------------------------------------------
