@@ -174,6 +174,16 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
+      - name: Conferir configuração do servidor
+        # Sem a chave da auditoria, todo login falharia: para antes de mexer nos arquivos.
+        env:
+          DEPLOY_SERVIDOR: ${{ secrets.DEPLOY_SERVIDOR }}
+        run: |
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USUARIO@$DEPLOY_SERVIDOR" \
+            "grep -qE '^auditoria\.chave[[:space:]]*=[[:space:]]*.?[0-9a-fA-F]{64}' $DEPLOY_PASTA/.env" \
+            || { echo 'Falta auditoria.chave (64 caracteres hexadecimais) no .env do servidor.'; exit 1; }
+
       - name: Enviar arquivos
         env:
           DEPLOY_SERVIDOR: ${{ secrets.DEPLOY_SERVIDOR }}
@@ -190,6 +200,14 @@ jobs:
           ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
             "$DEPLOY_USUARIO@$DEPLOY_SERVIDOR" \
             "cd $DEPLOY_PASTA && mkdir -p writable/cache writable/logs writable/session writable/uploads writable/debugbar && $DEPLOY_PHP spark migrate --all"
+
+      - name: Verificar a cadeia da auditoria
+        env:
+          DEPLOY_SERVIDOR: ${{ secrets.DEPLOY_SERVIDOR }}
+        run: |
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USUARIO@$DEPLOY_SERVIDOR" \
+            "cd $DEPLOY_PASTA && $DEPLOY_PHP spark auditoria:verificar"
 
       - name: Conferir se o site responde
         # A tela de login abre (200) e a página inicial, sem sessão, manda para o login (302).
