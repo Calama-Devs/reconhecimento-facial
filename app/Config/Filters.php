@@ -72,9 +72,10 @@ class Filters extends BaseFilters
      */
     public array $globals = [
         'before' => [
-            // 'honeypot',
-            // 'csrf',
-            // 'invalidchars',
+            // CSRF em toda requisição que altera dados (POST, PUT, PATCH, DELETE).
+            // A API de dispositivos, quando existir, entra no 'except' com token próprio.
+            'csrf',
+            'invalidchars',
         ],
         'after' => [
             // 'honeypot',

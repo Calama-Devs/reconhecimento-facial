@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use CodeIgniter\Exceptions\PageNotFoundException;
+use CodeIgniter\Security\Exceptions\SecurityException;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 
 /**
- * Sem login, nenhuma página interna pode ser aberta.
+ * Sem login, nenhuma página interna abre, e as rotas de autenticação
+ * só existem do jeito seguro.
  *
  * @internal
  */
@@ -36,11 +39,31 @@ final class AcessoSemLoginTest extends CIUnitTestCase
         $this->assertStringContainsString('name="password"', (string) $resposta->getBody());
     }
 
-    public function testCadastroAbertoEstaDesligado(): void
+    public function testRotaDeCadastroAbertoNaoExiste(): void
     {
-        $resposta = $this->get('register');
+        $this->expectException(PageNotFoundException::class);
 
-        $resposta->assertRedirect();
-        $this->assertStringNotContainsString('name="password_confirm"', (string) $resposta->getBody());
+        $this->get('register');
+    }
+
+    public function testRotaDeLinkMagicoNaoExiste(): void
+    {
+        $this->expectException(PageNotFoundException::class);
+
+        $this->get('login/magic-link');
+    }
+
+    public function testLogoutPorGetNaoExiste(): void
+    {
+        $this->expectException(PageNotFoundException::class);
+
+        $this->get('logout');
+    }
+
+    public function testLoginSemTokenCsrfERecusado(): void
+    {
+        $this->expectException(SecurityException::class);
+
+        $this->post('login', ['email' => 'teste@example.com', 'password' => 'qualquer-coisa']);
     }
 }
