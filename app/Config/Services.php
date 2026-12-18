@@ -2,6 +2,7 @@
 
 namespace Config;
 
+use App\Services\AcessoService;
 use App\Services\AuditoriaAutenticacaoService;
 use App\Services\AuditoriaService;
 use App\Services\ContaService;
@@ -68,6 +69,15 @@ class Services extends BaseService
         }
 
         return new ContaService(service('auditoria'), Database::connect(), service('passwords'));
+    }
+
+    public static function acessos(bool $getShared = true): AcessoService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('acessos');
+        }
+
+        return new AcessoService(service('auditoria'), service('contas'), Database::connect());
     }
 
     public static function auditoriaAutenticacao(bool $getShared = true): AuditoriaAutenticacaoService

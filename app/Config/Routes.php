@@ -35,6 +35,16 @@ $routes->group('', ['filter' => 'session'], static function (RouteCollection $ro
             'filter' => 'permission:contas.criar',
         ]);
 
+        // Grupos, desativação e senha de outra conta: só com acessos.administrar.
+        $routes->group('', ['filter' => 'permission:acessos.administrar'], static function (RouteCollection $routes): void {
+            $routes->get('contas/(:num)/acessos', 'AcessoController::editar/$1', ['as' => 'acessos.editar']);
+            $routes->post('contas/(:num)/grupos', 'AcessoController::alterarGrupos/$1', ['as' => 'acessos.grupos']);
+            $routes->post('contas/(:num)/desativar', 'AcessoController::desativar/$1', ['as' => 'acessos.desativar']);
+            $routes->post('contas/(:num)/reativar', 'AcessoController::reativar/$1', ['as' => 'acessos.reativar']);
+            $routes->post('contas/(:num)/nova-senha', 'AcessoController::gerarNovaSenha/$1', ['as' => 'acessos.senha']);
+            $routes->get('permissoes', 'PermissaoController::index', ['as' => 'permissoes.index']);
+        });
+
         $routes->get('auditoria', 'AuditoriaController::index', [
             'as'     => 'auditoria.index',
             'filter' => 'permission:auditoria.consultar',

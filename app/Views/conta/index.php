@@ -81,6 +81,9 @@
                                     <th scope="col">Grupos</th>
                                     <th scope="col">Situação</th>
                                     <th scope="col">Último acesso</th>
+                                    <?php if ($podeAdministrar) : ?>
+                                        <th scope="col"><span class="visually-hidden">Ações</span></th>
+                                    <?php endif ?>
                                 </tr>
                             </thead>
                             <tbody>
@@ -97,6 +100,13 @@
                                             <?php endif ?>
                                         </td>
                                         <td class="text-nowrap"><?= esc($conta['ultimoAcesso'] !== '' ? $conta['ultimoAcesso'] : 'Nunca') ?></td>
+                                        <?php if ($podeAdministrar) : ?>
+                                            <td class="text-end">
+                                                <a href="<?= esc(url_to('acessos.editar', $conta['id']), 'attr') ?>" class="btn btn-sm btn-outline-light">
+                                                    Gerenciar<span class="visually-hidden"> <?= esc($conta['username']) ?></span>
+                                                </a>
+                                            </td>
+                                        <?php endif ?>
                                     </tr>
                                 <?php endforeach ?>
                             </tbody>

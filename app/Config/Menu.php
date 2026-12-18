@@ -41,6 +41,14 @@ class Menu extends BaseConfig
         ],
         [
             'categoria'   => 'Administração',
+            'titulo'      => 'Permissões',
+            'rota'        => 'permissoes.index',
+            'padraoAtivo' => 'permissoes*',
+            'icone'       => 'mdi mdi-shield-key text-danger',
+            'permissao'   => 'acessos.administrar',
+        ],
+        [
+            'categoria'   => 'Administração',
             'titulo'      => 'Auditoria',
             'rota'        => 'auditoria.index',
             'padraoAtivo' => 'auditoria*',

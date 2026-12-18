@@ -198,6 +198,32 @@ final class ContaService
     }
 
     /**
+     * Resumo de uma conta para as telas, ou null se não existir.
+     *
+     * @return array{
+     *     id: int, username: string, email: string, grupos: list<string>, ativa: bool, ultimoAcesso: string
+     * }|null
+     */
+    public function buscarResumo(int $contaId): ?array
+    {
+        $conta = model(UserModel::class, false)->findById($contaId);
+
+        return $conta instanceof User ? $this->resumirConta($conta, $this->rotulosDosGrupos()) : null;
+    }
+
+    /**
+     * Nomes dos grupos da conta (chaves de AuthGroups::$groups).
+     *
+     * @return list<string>
+     */
+    public function gruposDaConta(int $contaId): array
+    {
+        $conta = model(UserModel::class, false)->findById($contaId);
+
+        return $conta instanceof User ? array_values($conta->getGroups() ?? []) : [];
+    }
+
+    /**
      * Pesquisa por parte do nome de usuário ou do e-mail, com % e _ tratados como texto.
      */
     private function filtrarPorPesquisa(UserModel $usuarios, string $pesquisa): void

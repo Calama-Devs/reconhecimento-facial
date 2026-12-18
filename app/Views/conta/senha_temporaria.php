@@ -1,17 +1,17 @@
 <?= $this->extend('layouts/principal') ?>
 
-<?= $this->section('titulo') ?>Conta criada<?= $this->endSection() ?>
+<?= $this->section('titulo') ?><?= esc($titulo) ?><?= $this->endSection() ?>
 
 <?= $this->section('conteudo') ?>
 <div class="page-header">
-    <h1 class="h3 page-title">Conta criada</h1>
+    <h1 class="h3 page-title"><?= esc($titulo) ?></h1>
 </div>
 
 <div class="row">
     <div class="col-12 col-lg-8 col-xl-6 grid-margin stretch-card">
         <div class="card">
             <div class="card-body">
-                <p>A conta <strong><?= esc($username) ?></strong> foi criada. Esta é a senha temporária:</p>
+                <p><?= esc($frase) ?> <strong><?= esc($username) ?></strong>. Esta é a senha temporária:</p>
 
                 <div class="input-group mb-3">
                     <input type="text" class="form-control font-monospace fs-5" id="senha-temporaria"

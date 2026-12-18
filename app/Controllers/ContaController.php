@@ -29,13 +29,14 @@ final class ContaController extends BaseController
         $lista = service('contas')->listarContas($aplicados, self::POR_PAGINA);
 
         return view('conta/index', [
-            'contas'    => $lista['contas'],
-            'paginador' => $lista['paginador'],
-            'filtros'   => $filtros,
-            'situacao'  => $aplicados['situacao'] ?? 'ativas',
-            'situacoes' => ContaService::SITUACOES,
-            'erros'     => $valido ? [] : $this->validator->getErrors(),
-            'podeCriar' => $this->contaLogada()->can('contas.criar'),
+            'contas'          => $lista['contas'],
+            'paginador'       => $lista['paginador'],
+            'filtros'         => $filtros,
+            'situacao'        => $aplicados['situacao'] ?? 'ativas',
+            'situacoes'       => ContaService::SITUACOES,
+            'erros'           => $valido ? [] : $this->validator->getErrors(),
+            'podeCriar'       => $this->contaLogada()->can('contas.criar'),
+            'podeAdministrar' => $this->contaLogada()->can('acessos.administrar'),
         ]);
     }
 
@@ -67,7 +68,9 @@ final class ContaController extends BaseController
 
         $this->response->setHeader('Cache-Control', 'no-store');
 
-        return view('conta/criada', [
+        return view('conta/senha_temporaria', [
+            'titulo'          => 'Conta criada',
+            'frase'           => 'Conta criada:',
             'username'        => $dados['username'],
             'senhaTemporaria' => $resultado['senhaTemporaria'] ?? '',
         ]);

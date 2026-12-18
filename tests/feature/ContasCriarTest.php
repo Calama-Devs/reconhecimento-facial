@@ -53,7 +53,7 @@ final class ContasCriarTest extends CIUnitTestCase
             ->post('contas', $this->formulario(' Maria.Silva ', 'Maria.Silva@Example.com'));
 
         $resposta->assertOK();
-        $resposta->assertSee('foi criada');
+        $resposta->assertSee('Conta criada:');
         $this->assertStringContainsString('no-store', $resposta->response()->getHeaderLine('Cache-Control'));
 
         $conta = model(UserModel::class, false)->findByCredentials(['email' => 'maria.silva@example.com']);
