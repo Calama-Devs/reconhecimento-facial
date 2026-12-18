@@ -8,7 +8,9 @@ use CodeIgniter\Model;
 use RuntimeException;
 
 /**
- * Ponta da cadeia de hash da auditoria (uma única linha, id = 1).
+ * Ponta da cadeia de hash da auditoria (uma única linha, id = 1): o último hash e quantos
+ * eventos existem. No banco, um gatilho só deixa a ponta avançar um evento por vez e para
+ * o hash do último evento gravado.
  */
 final class CadeiaAuditoriaModel extends Model
 {
@@ -18,36 +20,52 @@ final class CadeiaAuditoriaModel extends Model
     protected $primaryKey     = 'id';
     protected $returnType     = 'array';
     protected $useSoftDeletes = false;
-    protected $allowedFields  = ['ultimo_hash'];
+    protected $allowedFields  = ['ultimo_hash', 'quantidade'];
     protected $useTimestamps  = false;
 
     /**
-     * Lê o último hash e trava a linha até o fim da transação, para que eventos
-     * simultâneos entrem na cadeia um depois do outro.
+     * Lê a ponta e trava a linha até o fim da transação, para que eventos simultâneos
+     * entrem na cadeia um depois do outro.
+     *
+     * @return array{ultimo_hash: string, quantidade: int}
      */
-    public function travarUltimoHash(): string
+    public function travarPonta(): array
     {
-        $sql   = 'SELECT ultimo_hash FROM ' . $this->db->prefixTable($this->table) . ' WHERE id = ? FOR UPDATE';
-        $linha = $this->db->query($sql, [self::ID_UNICO])->getRowArray();
+        $tabela = $this->db->prefixTable($this->table);
+        $sql    = 'SELECT ultimo_hash, quantidade FROM ' . $tabela . ' WHERE id = ? FOR UPDATE';
+        $linha  = $this->db->query($sql, [self::ID_UNICO])->getRowArray();
 
         if ($linha === null) {
             throw new RuntimeException('A ponta da cadeia de auditoria não existe.');
         }
 
-        return (string) $linha['ultimo_hash'];
+        return $this->formatar($linha);
     }
 
-    public function lerUltimoHash(): ?string
+    /**
+     * @return array{ultimo_hash: string, quantidade: int}|null
+     */
+    public function lerPonta(): ?array
     {
         $linha = $this->find(self::ID_UNICO);
 
-        return $linha === null ? null : (string) $linha['ultimo_hash'];
+        return $linha === null ? null : $this->formatar($linha);
     }
 
-    public function gravarUltimoHash(string $hash): void
+    public function avancarPonta(string $hash, int $quantidade): void
     {
-        if (! $this->update(self::ID_UNICO, ['ultimo_hash' => $hash])) {
+        if (! $this->update(self::ID_UNICO, ['ultimo_hash' => $hash, 'quantidade' => $quantidade])) {
             throw new RuntimeException('A ponta da cadeia de auditoria não foi atualizada.');
         }
+    }
+
+    /**
+     * @param array<string, mixed> $linha
+     *
+     * @return array{ultimo_hash: string, quantidade: int}
+     */
+    private function formatar(array $linha): array
+    {
+        return ['ultimo_hash' => (string) $linha['ultimo_hash'], 'quantidade' => (int) $linha['quantidade']];
     }
 }

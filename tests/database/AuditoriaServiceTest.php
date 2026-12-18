@@ -6,7 +6,9 @@ namespace Tests\Database;
 
 use App\Models\EventoAuditoriaModel;
 use App\Services\AuditoriaService;
+use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Test\CIUnitTestCase;
+use Config\Auditoria;
 use CodeIgniter\Test\DatabaseTestTrait;
 use LogicException;
 use RuntimeException;
@@ -32,7 +34,7 @@ final class AuditoriaServiceTest extends CIUnitTestCase
         $this->assertSame(AuditoriaService::HASH_INICIAL, $linha['hash_anterior']);
         $this->assertSame($gravado['hash'], $linha['hash']);
         $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{6}$/', $linha['created_at']);
-        $this->assertSame($linha['hash'], $this->auditoria()->calcularHash($linha));
+        $this->assertSame($linha['hash'], $this->auditoria()->calcularHash($linha, $this->auditoria()->chave()));
     }
 
     public function testCadaEventoApontaParaOAnterior(): void
@@ -41,7 +43,7 @@ final class AuditoriaServiceTest extends CIUnitTestCase
         $segundo  = $this->auditoria()->registrar($this->evento(['acao' => 'outra_acao']));
 
         $this->assertSame($primeiro['hash'], $segundo['hash_anterior']);
-        $this->seeInDatabase('cadeias_auditoria', ['id' => 1, 'ultimo_hash' => $segundo['hash']]);
+        $this->seeInDatabase('cadeias_auditoria', ['id' => 1, 'ultimo_hash' => $segundo['hash'], 'quantidade' => 2]);
     }
 
     public function testCadeiaIntegraPassaNaVerificacao(): void
@@ -60,6 +62,7 @@ final class AuditoriaServiceTest extends CIUnitTestCase
     public function testVerificacaoAcusaEventoAlterado(): void
     {
         $this->registrarTres();
+        $this->removerGatilhos();
         $this->db->table('eventos_auditoria')->where('id', 2)->update(['descricao' => 'Texto trocado.']);
 
         $resultado = $this->auditoria()->verificarCadeia();
@@ -72,6 +75,7 @@ final class AuditoriaServiceTest extends CIUnitTestCase
     public function testVerificacaoAcusaEventoApagadoNoMeio(): void
     {
         $this->registrarTres();
+        $this->removerGatilhos();
         $this->db->table('eventos_auditoria')->where('id', 2)->delete();
 
         $resultado = $this->auditoria()->verificarCadeia();
@@ -83,9 +87,69 @@ final class AuditoriaServiceTest extends CIUnitTestCase
     public function testVerificacaoAcusaUltimoEventoApagado(): void
     {
         $this->registrarTres();
+        $this->removerGatilhos();
         $this->db->table('eventos_auditoria')->where('id', 3)->delete();
 
         $this->assertSame('PONTA_DIVERGENTE', $this->auditoria()->verificarCadeia()['codigo']);
+    }
+
+    public function testVerificacaoAcusaFimApagadoMesmoComPontaAjustada(): void
+    {
+        $this->registrarTres();
+        $segundo = $this->db->table('eventos_auditoria')->where('id', 2)->get()->getRowArray();
+        $this->removerGatilhos();
+        $this->db->table('eventos_auditoria')->where('id', 3)->delete();
+        $this->db->table('cadeias_auditoria')->where('id', 1)->update(['ultimo_hash' => $segundo['hash']]);
+
+        $this->assertSame('PONTA_DIVERGENTE', $this->auditoria()->verificarCadeia()['codigo']);
+    }
+
+    public function testBancoRecusaAlterarEvento(): void
+    {
+        $this->registrarTres();
+
+        $this->expectException(DatabaseException::class);
+
+        $this->db->table('eventos_auditoria')->where('id', 1)->update(['descricao' => 'Texto trocado.']);
+    }
+
+    public function testBancoRecusaApagarEvento(): void
+    {
+        $this->registrarTres();
+
+        $this->expectException(DatabaseException::class);
+
+        $this->db->table('eventos_auditoria')->where('id', 3)->delete();
+    }
+
+    public function testBancoRecusaVoltarAPontaDaCadeia(): void
+    {
+        $this->registrarTres();
+
+        $this->expectException(DatabaseException::class);
+
+        $this->db->table('cadeias_auditoria')->where('id', 1)
+            ->update(['ultimo_hash' => AuditoriaService::HASH_INICIAL, 'quantidade' => 0]);
+    }
+
+    public function testHashDependeDaChave(): void
+    {
+        $evento = $this->auditoria()->registrar($this->evento());
+
+        $this->assertNotSame($evento['hash'], $this->auditoria()->calcularHash($evento, str_repeat('x', 32)));
+    }
+
+    public function testSemChaveNaoRegistraEAVerificacaoAvisa(): void
+    {
+        $configuracao        = new Auditoria();
+        $configuracao->chave = '';
+        $semChave            = new AuditoriaService(null, null, null, $configuracao);
+
+        $this->assertSame('CHAVE_INVALIDA', $semChave->verificarCadeia()['codigo']);
+
+        $this->expectException(RuntimeException::class);
+
+        $semChave->registrar($this->evento());
     }
 
     public function testEventoInvalidoNaoEntraNemMexeNaCadeia(): void
@@ -119,6 +183,22 @@ final class AuditoriaServiceTest extends CIUnitTestCase
         $this->expectException(LogicException::class);
 
         $eventos->update(1, ['descricao' => 'Texto trocado.']);
+    }
+
+    /**
+     * Simula quem tem acesso total ao banco: remove os gatilhos para conseguir adulterar.
+     */
+    private function removerGatilhos(): void
+    {
+        $gatilhos = [
+            'eventos_auditoria_impede_alteracao',
+            'eventos_auditoria_impede_exclusao',
+            'cadeias_auditoria_confere_avanco',
+        ];
+
+        foreach ($gatilhos as $nome) {
+            $this->db->query('DROP TRIGGER IF EXISTS ' . $this->db->prefixTable($nome));
+        }
     }
 
     private function registrarTres(): void

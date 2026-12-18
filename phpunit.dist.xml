@@ -45,6 +45,8 @@
     <php>
         <server name="app.baseURL" value="http://example.com/"/>
         <server name="CODEIGNITER_SCREAM_DEPRECATIONS" value="0"/>
+        <!-- Chave da auditoria só para os testes (em produção, auditoria.chave no .env do servidor) -->
+        <env name="auditoria.chave" value="7465737465732d646f2d73697374656d612d64652d61636573736f2d6966726f"/>
         <!-- Directory containing phpunit.xml -->
         <const name="HOMEPATH" value="./"/>
         <!-- Directory containing the Paths config file -->

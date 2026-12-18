@@ -8,6 +8,7 @@ use App\Models\CadeiaAuditoriaModel;
 use App\Models\EventoAuditoriaModel;
 use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\HTTP\IncomingRequest;
+use Config\Auditoria;
 use Config\Database;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -17,8 +18,10 @@ use Throwable;
 /**
  * Registro de auditoria só de inclusão, no formato do PlanIFica Hub, com encadeamento de hash.
  *
- * Cada evento guarda o hash do anterior (hash_anterior) e o próprio hash, calculado sobre todos
- * os campos. Alterar ou apagar um evento quebra a cadeia, e verificarCadeia() acusa.
+ * Cada evento guarda o hash do anterior (hash_anterior) e o próprio hash, um HMAC-SHA256 de todos
+ * os campos com a chave auditoria.chave do .env. Alterar ou apagar um evento quebra a cadeia, e
+ * verificarCadeia() acusa. A ponta da cadeia também guarda quantos eventos existem, para acusar
+ * exclusões no fim. No banco, gatilhos recusam UPDATE e DELETE nos eventos.
  *
  * O registro entra na transação de quem chama, se houver; senão, abre uma só para ele.
  * Se a gravação falhar, lança exceção: quem chamou deve desfazer a operação.
@@ -35,28 +38,33 @@ final class AuditoriaService
 
     private const TAMANHO_AGENTE   = 255;
     private const LOTE_VERIFICACAO = 1000;
+    private const BYTES_MINIMOS    = 32;
 
     /** Mensagens da verificação, por código. */
     private const MENSAGENS = [
         'CADEIA_INTEGRA'   => 'A cadeia de auditoria está íntegra.',
         'CADEIA_QUEBRADA'  => 'Um evento não aponta para o anterior: houve exclusão ou inserção fora da ordem.',
         'EVENTO_ALTERADO'  => 'O conteúdo de um evento não confere com o hash dele.',
-        'PONTA_DIVERGENTE' => 'O último evento não confere com a ponta da cadeia: '
-            . 'eventos finais podem ter sido apagados.',
+        'PONTA_DIVERGENTE' => 'O último evento ou a quantidade de eventos não confere com a ponta da cadeia: '
+            . 'eventos podem ter sido apagados.',
+        'CHAVE_INVALIDA'   => 'A chave da auditoria (auditoria.chave no .env) está ausente ou inválida.',
     ];
 
     private readonly EventoAuditoriaModel $eventos;
     private readonly CadeiaAuditoriaModel $cadeia;
     private readonly BaseConnection $banco;
+    private readonly string $chaveHex;
 
     public function __construct(
         ?EventoAuditoriaModel $eventos = null,
         ?CadeiaAuditoriaModel $cadeia = null,
         ?BaseConnection $banco = null,
+        ?Auditoria $configuracao = null,
     ) {
-        $this->eventos = $eventos ?? model(EventoAuditoriaModel::class);
-        $this->cadeia  = $cadeia ?? model(CadeiaAuditoriaModel::class);
-        $this->banco   = $banco ?? Database::connect();
+        $this->eventos  = $eventos ?? model(EventoAuditoriaModel::class);
+        $this->cadeia   = $cadeia ?? model(CadeiaAuditoriaModel::class);
+        $this->banco    = $banco ?? Database::connect();
+        $this->chaveHex = ($configuracao ?? config(Auditoria::class))->chave;
     }
 
     /**
@@ -70,18 +78,20 @@ final class AuditoriaService
     public function registrar(array $evento): array
     {
         $evento = $this->completar($evento);
+        $chave  = $this->chave() ?? throw new RuntimeException(self::MENSAGENS['CHAVE_INVALIDA']);
 
         $this->banco->transBegin();
 
         try {
-            $evento['hash_anterior'] = $this->cadeia->travarUltimoHash();
-            $evento['hash']          = $this->calcularHash($evento);
+            $ponta                   = $this->cadeia->travarPonta();
+            $evento['hash_anterior'] = $ponta['ultimo_hash'];
+            $evento['hash']          = $this->calcularHash($evento, $chave);
 
             if ($this->eventos->insert($evento) === false) {
                 throw new RuntimeException('Evento de auditoria inválido: ' . implode(' ', $this->eventos->errors()));
             }
 
-            $this->cadeia->gravarUltimoHash($evento['hash']);
+            $this->cadeia->avancarPonta($evento['hash'], $ponta['quantidade'] + 1);
             $this->banco->transCommit();
         } catch (Throwable $erro) {
             $this->banco->transRollback();
@@ -94,12 +104,18 @@ final class AuditoriaService
 
     /**
      * Confere a cadeia inteira: cada evento aponta para o anterior, o hash de cada um
-     * bate com o conteúdo e o último bate com a ponta guardada.
+     * bate com o conteúdo, e o último hash e a quantidade batem com a ponta guardada.
      *
      * @return array{sucesso: bool, tipo: string, codigo: string, mensagem: string, eventos: int, evento_id: int|null}
      */
     public function verificarCadeia(): array
     {
+        $chave = $this->chave();
+
+        if ($chave === null) {
+            return $this->resultadoVerificacao('CHAVE_INVALIDA', 0, null);
+        }
+
         $anterior = self::HASH_INICIAL;
         $total    = 0;
         $ultimoId = 0;
@@ -117,7 +133,7 @@ final class AuditoriaService
                     return $this->resultadoVerificacao('CADEIA_QUEBRADA', $total, $ultimoId);
                 }
 
-                if (! hash_equals($this->calcularHash($evento), (string) $evento['hash'])) {
+                if (! hash_equals($this->calcularHash($evento, $chave), (string) $evento['hash'])) {
                     return $this->resultadoVerificacao('EVENTO_ALTERADO', $total, $ultimoId);
                 }
 
@@ -126,7 +142,9 @@ final class AuditoriaService
             }
         } while (count($lote) === self::LOTE_VERIFICACAO);
 
-        if ($this->cadeia->lerUltimoHash() !== $anterior) {
+        $ponta = $this->cadeia->lerPonta();
+
+        if ($ponta === null || $ponta['ultimo_hash'] !== $anterior || $ponta['quantidade'] !== $total) {
             return $this->resultadoVerificacao('PONTA_DIVERGENTE', $total, null);
         }
 
@@ -134,9 +152,12 @@ final class AuditoriaService
     }
 
     /**
+     * HMAC-SHA256 dos campos do evento, em ordem fixa.
+     *
      * @param array<string, mixed> $evento
+     * @param string               $chave  A chave em bytes (veja chave()).
      */
-    public function calcularHash(array $evento): string
+    public function calcularHash(array $evento, string $chave): string
     {
         $campos = [];
 
@@ -147,7 +168,23 @@ final class AuditoriaService
 
         $json = json_encode($campos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
-        return hash('sha256', $json);
+        return hash_hmac('sha256', $json, $chave);
+    }
+
+    /**
+     * A chave do .env em bytes, ou null se estiver ausente, não for hexadecimal ou for curta.
+     */
+    public function chave(): ?string
+    {
+        $hex = trim($this->chaveHex);
+
+        if ($hex === '' || ! ctype_xdigit($hex) || strlen($hex) % 2 !== 0) {
+            return null;
+        }
+
+        $bytes = hex2bin($hex);
+
+        return $bytes !== false && strlen($bytes) >= self::BYTES_MINIMOS ? $bytes : null;
     }
 
     /**
@@ -196,7 +233,7 @@ final class AuditoriaService
 
         return [
             'sucesso'   => $sucesso,
-            'tipo'      => $sucesso ? 'sucesso' : 'regra_negocio',
+            'tipo'      => $sucesso ? 'sucesso' : ($codigo === 'CHAVE_INVALIDA' ? 'inesperado' : 'regra_negocio'),
             'codigo'    => $codigo,
             'mensagem'  => self::MENSAGENS[$codigo],
             'eventos'   => $eventos,

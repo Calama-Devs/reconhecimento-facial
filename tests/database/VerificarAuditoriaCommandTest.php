@@ -32,6 +32,7 @@ final class VerificarAuditoriaCommandTest extends CIUnitTestCase
     public function testCadeiaAdulteradaSaiComErro(): void
     {
         $this->registrarDois();
+        $this->db->query('DROP TRIGGER ' . $this->db->prefixTable('eventos_auditoria_impede_alteracao'));
         $this->db->table('eventos_auditoria')->where('id', 1)->update(['resultado' => 'recusada']);
 
         $codigo = service('commands')->run('auditoria:verificar', []);
