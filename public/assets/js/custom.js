@@ -25,4 +25,11 @@
             $('meta[name="X-CSRF-TOKEN"]').attr('content', novo.trim());
         }
     });
+
+    // Pede confirmação antes de enviar os formulários marcados com data-confirmar.
+    $(document).on('submit', 'form[data-confirmar]', function (evento) {
+        if (!window.confirm(String($(this).data('confirmar')))) {
+            evento.preventDefault();
+        }
+    });
 })(jQuery);

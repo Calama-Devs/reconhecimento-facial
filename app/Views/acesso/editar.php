@@ -118,7 +118,3 @@
     </div>
 <?php endif ?>
 <?= $this->endSection() ?>
-
-<?= $this->section('scripts') ?>
-<script src="<?= esc(asset_versionado('js/acesso/editar.js'), 'attr') ?>"></script>
-<?= $this->endSection() ?>
