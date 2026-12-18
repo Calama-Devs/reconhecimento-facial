@@ -126,6 +126,18 @@ final class MotorServicoFacialTest extends CIUnitTestCase
         $this->motor->analisar(self::JPEG);
     }
 
+    public function testVetorRecusadoNoIndiceNaoPareceRecusaDeImagem(): void
+    {
+        $this->cliente->responder(422, ['detail' => ['codigo' => 'VETOR_INVALIDO', 'mensagem' => 'Foto 5: tamanho.']]);
+
+        $this->expectException(MotorIndisponivel::class);
+        $this->expectExceptionMessage('VETOR_INVALIDO');
+
+        $this->motor->adicionarAoIndice([
+            ['foto_id' => 5, 'pessoa_id' => 2, 'modelo' => 'SFace 2021dec', 'vetor' => 'curto'],
+        ]);
+    }
+
     public function testChaveRecusadaViraMotorIndisponivel(): void
     {
         $this->cliente->responder(401, ['detail' => 'Chave do serviço ausente ou incorreta.']);

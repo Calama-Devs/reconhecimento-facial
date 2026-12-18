@@ -144,7 +144,7 @@ final class MotorServicoFacial implements MotorReconhecimento
         return $this->chamar('POST', $rota, [
             'headers' => ['Content-Type' => $tipo],
             'body'    => $imagem,
-        ], $this->configuracao->tempoLimite);
+        ], $this->configuracao->tempoLimite, true);
     }
 
     /**
@@ -152,8 +152,13 @@ final class MotorServicoFacial implements MotorReconhecimento
      *
      * @return array{corpo: array<string, mixed>, chamada: float}
      */
-    private function chamar(string $metodo, string $rota, array $opcoes, float $tempoLimite): array
-    {
+    private function chamar(
+        string $metodo,
+        string $rota,
+        array $opcoes,
+        float $tempoLimite,
+        bool $rotaDeImagem = false,
+    ): array {
         $opcoes['headers'] = ($opcoes['headers'] ?? []) + [
             'X-Chave-Servico' => $this->configuracao->chave,
             'Accept'          => 'application/json',
@@ -176,13 +181,15 @@ final class MotorServicoFacial implements MotorReconhecimento
 
         $chamada = round((hrtime(true) - $inicio) / 1e6, 2);
 
-        return ['corpo' => $this->conferirResposta($resposta, $rota), 'chamada' => $chamada];
+        return ['corpo' => $this->conferirResposta($resposta, $rota, $rotaDeImagem), 'chamada' => $chamada];
     }
 
     /**
+     * Só nas rotas de imagem a recusa (413, 415, 422) é da imagem; nas do índice, é erro do app.
+     *
      * @return array<string, mixed>
      */
-    private function conferirResposta(ResponseInterface $resposta, string $rota): array
+    private function conferirResposta(ResponseInterface $resposta, string $rota, bool $rotaDeImagem): array
     {
         $status = $resposta->getStatusCode();
         $corpo  = json_decode((string) $resposta->getBody(), true);
@@ -194,13 +201,15 @@ final class MotorServicoFacial implements MotorReconhecimento
 
         $detalhe = is_array($corpo['detail'] ?? null) ? $corpo['detail'] : [];
 
-        if (in_array($status, [413, 415, 422], true) && is_string($detalhe['codigo'] ?? null)) {
+        $codigo  = is_string($detalhe['codigo'] ?? null) ? $detalhe['codigo'] : null;
+
+        if ($rotaDeImagem && $codigo !== null && in_array($status, [413, 415, 422], true)) {
             $mensagem = is_string($detalhe['mensagem'] ?? null) ? $detalhe['mensagem'] : 'Imagem recusada.';
 
-            throw new ImagemRecusada($detalhe['codigo'], $mensagem, $status);
+            throw new ImagemRecusada($codigo, $mensagem, $status);
         }
 
-        throw new MotorIndisponivel('Serviço facial respondeu ' . $status . ' em ' . $rota . '.');
+        throw new MotorIndisponivel(sprintf('Serviço facial respondeu %d %s em %s.', $status, $codigo ?? '', $rota));
     }
 
     /**
