@@ -68,6 +68,12 @@ Criado à mão uma única vez, com permissão `600`. O modelo é o `.env.example
 - `database.default.*` com o banco e o usuário criados no CloudPanel
 - `encryption.key` própria (gerada com `php spark key:generate`)
 - `auditoria.chave` própria (64 caracteres hexadecimais)
+- `email.fromEmail`, `email.SMTPHost`, `email.SMTPUser`, `email.SMTPPass`, `email.SMTPPort` e
+  `email.SMTPCrypto` da conta que envia os e-mails do sistema
+
+Sem o e-mail funcionando, superadmin e administrador não conseguem entrar: o login deles pede um
+código enviado por e-mail, e em produção isso não pode ser desligado. Configure e teste o envio
+antes de publicar, e mantenha ao menos um superadmin com acesso à caixa de e-mail cadastrada.
 
 Guarde uma cópia de `encryption.key` e de `auditoria.chave` fora do servidor, num gerenciador de
 senhas. Sem a `auditoria.chave`, não dá mais para verificar a auditoria antiga. Nenhuma das duas
