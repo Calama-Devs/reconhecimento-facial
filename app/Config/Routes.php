@@ -31,6 +31,17 @@ $routes->group('', ['filter' => 'session'], static function (RouteCollection $ro
     $routes->group('', ['filter' => 'force-reset'], static function (RouteCollection $routes): void {
         $routes->get('/', 'PainelController::index', ['as' => 'painel']);
 
+        $routes->get('pessoas', 'PessoaController::index', [
+            'as'     => 'pessoas.index',
+            'filter' => 'permission:pessoas.consultar',
+        ]);
+        $routes->group('pessoas', ['filter' => 'permission:pessoas.editar'], static function (RouteCollection $routes): void {
+            $routes->get('nova', 'PessoaController::nova', ['as' => 'pessoas.nova']);
+            $routes->post('/', 'PessoaController::criar', ['as' => 'pessoas.criar']);
+            $routes->get('(:num)/editar', 'PessoaController::editar/$1', ['as' => 'pessoas.editar']);
+            $routes->post('(:num)', 'PessoaController::atualizar/$1', ['as' => 'pessoas.atualizar']);
+        });
+
         $routes->get('contas', 'ContaController::index', [
             'as'     => 'contas.index',
             'filter' => 'permission:contas.consultar',

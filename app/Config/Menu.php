@@ -32,6 +32,14 @@ class Menu extends BaseConfig
             'permissao'   => null,
         ],
         [
+            'categoria'   => 'Cadastros',
+            'titulo'      => 'Pessoas',
+            'rota'        => 'pessoas.index',
+            'padraoAtivo' => 'pessoas*',
+            'icone'       => 'mdi mdi-account-box text-success',
+            'permissao'   => 'pessoas.consultar',
+        ],
+        [
             'categoria'   => 'Administração',
             'titulo'      => 'Contas',
             'rota'        => 'contas.index',

@@ -8,6 +8,7 @@ use App\Services\AuditoriaService;
 use App\Services\ContaService;
 use App\Services\CorreioService;
 use App\Services\MenuService;
+use App\Services\PessoaService;
 use App\Services\RecuperacaoSenhaService;
 use CodeIgniter\Config\BaseService;
 
@@ -71,6 +72,15 @@ class Services extends BaseService
         }
 
         return new ContaService(service('auditoria'), Database::connect(), service('passwords'));
+    }
+
+    public static function pessoas(bool $getShared = true): PessoaService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('pessoas');
+        }
+
+        return new PessoaService(service('auditoria'), Database::connect());
     }
 
     public static function correio(bool $getShared = true): CorreioService

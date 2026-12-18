@@ -154,6 +154,95 @@ class Validation extends BaseConfig
     ];
 
     /**
+     * Filtros da lista de pessoas (todos opcionais).
+     *
+     * @var array<string, array<string, array<string, string>|string>>
+     */
+    public array $filtrosPessoas = [
+        'pesquisa' => [
+            'rules'  => 'permit_empty|max_length[100]',
+            'errors' => ['max_length' => 'A pesquisa pode ter no máximo 100 caracteres.'],
+        ],
+        'tipo' => [
+            'rules'  => 'permit_empty|in_list[aluno,servidor,visitante]',
+            'errors' => ['in_list' => 'Tipo inválido.'],
+        ],
+        'situacao' => [
+            'rules'  => 'permit_empty|in_list[ativa,inativa,todas]',
+            'errors' => ['in_list' => 'Situação inválida.'],
+        ],
+    ];
+
+    /**
+     * Cadastro de pessoa: campos comuns. O campo-chave (matrícula ou SIAPE) vem do grupo do tipo.
+     *
+     * @var array<string, array<string, array<string, string>|string>>
+     */
+    public array $pessoa = [
+        // Marcador {id} das regras de unicidade: 0 no cadastro, o id da pessoa na edição.
+        'id' => [
+            'rules' => 'required|is_natural',
+        ],
+        'tipo' => [
+            'rules'  => 'required|in_list[aluno,servidor]',
+            'errors' => ['required' => 'Escolha o tipo.', 'in_list' => 'Escolha aluno ou servidor.'],
+        ],
+        'nome' => [
+            'rules'  => "required|min_length[3]|max_length[150]|regex_match[/\\A\\p{L}[\\p{L} .'-]*\\z/u]",
+            'errors' => [
+                'required'    => 'Informe o nome.',
+                'min_length'  => 'O nome precisa ter pelo menos 3 letras.',
+                'max_length'  => 'O nome pode ter no máximo 150 caracteres.',
+                'regex_match' => 'Use só letras, espaços, ponto, apóstrofo e hífen no nome.',
+            ],
+        ],
+    ];
+
+    /**
+     * @var array<string, array<string, array<string, string>|string>>
+     */
+    public array $pessoaSituacao = [
+        'situacao' => [
+            'rules'  => 'required|in_list[ativa,inativa]',
+            'errors' => ['required' => 'Escolha a situação.', 'in_list' => 'Situação inválida.'],
+        ],
+    ];
+
+    /**
+     * Matrícula do aluno (a do RIF). Única, mesmo entre pessoas excluídas.
+     *
+     * @var array<string, array<string, array<string, string>|string>>
+     */
+    public array $pessoaMatricula = [
+        'matricula' => [
+            'rules'  => 'required|min_length[4]|max_length[30]|alpha_numeric|is_unique[pessoas.matricula,id,{id}]',
+            'errors' => [
+                'required'      => 'Informe a matrícula.',
+                'min_length'    => 'A matrícula precisa ter pelo menos 4 caracteres.',
+                'max_length'    => 'A matrícula pode ter no máximo 30 caracteres.',
+                'alpha_numeric' => 'Use só letras e números na matrícula.',
+                'is_unique'     => 'Já existe uma pessoa com esta matrícula.',
+            ],
+        ],
+    ];
+
+    /**
+     * Matrícula SIAPE do servidor. Única, mesmo entre pessoas excluídas.
+     *
+     * @var array<string, array<string, array<string, string>|string>>
+     */
+    public array $pessoaSiape = [
+        'siape' => [
+            'rules'  => 'required|regex_match[/\\A[0-9]{5,8}\\z/]|is_unique[pessoas.siape,id,{id}]',
+            'errors' => [
+                'required'    => 'Informe o SIAPE.',
+                'regex_match' => 'O SIAPE tem de 5 a 8 números.',
+                'is_unique'   => 'Já existe uma pessoa com este SIAPE.',
+            ],
+        ],
+    ];
+
+    /**
      * Filtros da consulta de auditoria (todos opcionais).
      *
      * @var array<string, array<string, array<string, string>|string>>
