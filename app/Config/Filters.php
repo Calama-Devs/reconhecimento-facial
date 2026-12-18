@@ -108,5 +108,8 @@ class Filters extends BaseFilters
      *
      * @var array<string, array<string, list<string>>>
      */
-    public array $filters = [];
+    public array $filters = [
+        // Limite do Shield: no máximo 10 requisições por minuto, por IP, nas telas de autenticação.
+        'auth-rates' => ['before' => ['login', 'login/*', 'auth/a/*']],
+    ];
 }
