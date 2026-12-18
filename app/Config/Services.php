@@ -10,6 +10,7 @@ use App\Services\AuditoriaAutenticacaoService;
 use App\Services\AuditoriaService;
 use App\Services\ContaService;
 use App\Services\CorreioService;
+use App\Services\FotoFacialService;
 use App\Services\IdentificacaoService;
 use App\Services\IndiceFacialService;
 use App\Services\MenuService;
@@ -123,6 +124,20 @@ class Services extends BaseService
             service('motorReconhecimento'),
             service('indiceFacial'),
             config('Reconhecimento'),
+        );
+    }
+
+    public static function fotosFaciais(bool $getShared = true): FotoFacialService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('fotosFaciais');
+        }
+
+        return new FotoFacialService(
+            service('auditoria'),
+            Database::connect(),
+            service('cofreFotos'),
+            service('motorReconhecimento'),
         );
     }
 

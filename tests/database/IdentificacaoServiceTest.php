@@ -36,7 +36,7 @@ final class IdentificacaoServiceTest extends CIUnitTestCase
     {
         parent::setUp();
 
-        cache()->delete('indice_facial_conferido');
+        cache()->delete(IndiceFacialService::CHAVE_CONFERENCIA);
 
         $fotos               = new Fotos();
         $fotos->chave        = str_repeat('ef', 32);
@@ -54,7 +54,7 @@ final class IdentificacaoServiceTest extends CIUnitTestCase
 
     protected function tearDown(): void
     {
-        cache()->delete('indice_facial_conferido');
+        cache()->delete(IndiceFacialService::CHAVE_CONFERENCIA);
 
         parent::tearDown();
     }

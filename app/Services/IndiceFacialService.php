@@ -21,6 +21,9 @@ use CodeIgniter\Database\BaseConnection;
  */
 final class IndiceFacialService
 {
+    /** Chave do cache que marca o índice como conferido há pouco. */
+    public const CHAVE_CONFERENCIA = 'indice_facial_conferido';
+
     private const BYTES_DO_VETOR = 128 * 4;
 
     public function __construct(
@@ -83,14 +86,14 @@ final class IndiceFacialService
     {
         $cache = cache();
 
-        if ($cache->get('indice_facial_conferido') !== null) {
+        if ($cache->get(self::CHAVE_CONFERENCIA) !== null) {
             return;
         }
 
         $resultado = $this->sincronizar();
 
         if ($resultado['sucesso']) {
-            $cache->save('indice_facial_conferido', time(), $intervalo);
+            $cache->save(self::CHAVE_CONFERENCIA, time(), $intervalo);
         }
     }
 

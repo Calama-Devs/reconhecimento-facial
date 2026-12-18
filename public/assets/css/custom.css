@@ -156,3 +156,27 @@ body {
 .lab-decisao[data-decisao="erro"] {
     color: #fc424a;
 }
+
+/* Fotos de rosto de uma pessoa. */
+.fotos-galeria {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem;
+}
+
+.fotos-item {
+    margin: 0;
+}
+
+.fotos-item img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 0.25rem;
+    background: #2a3038;
+}
+
+.fotos-item figcaption {
+    font-size: 0.8rem;
+    margin-top: 0.4rem;
+}

@@ -41,6 +41,7 @@ final class PessoaController extends BaseController
             'erros'      => $valido ? [] : $this->validator->getErrors(),
             'podeEditar'        => $this->contaLogada()->can('pessoas.editar'),
             'podeCadastrarRosto' => $this->contaLogada()->can('faces.cadastrar'),
+            'podeVerFotos'       => $this->contaLogada()->can('faces.consultar'),
         ]);
     }
 
@@ -69,10 +70,25 @@ final class PessoaController extends BaseController
     public function editar(int $pessoaId): string
     {
         return view('pessoa/editar', [
-            'pessoa'    => $this->pessoaOu404($pessoaId),
-            'tipos'     => $this->tiposDoFormulario(),
-            'situacoes' => PessoaModel::SITUACOES,
+            'pessoa'      => $this->pessoaOu404($pessoaId),
+            'tipos'       => $this->tiposDoFormulario(),
+            'situacoes'   => PessoaModel::SITUACOES,
+            'podeExcluir' => $this->contaLogada()->can('faces.excluir'),
+            'fotos'       => service('rostos')->contarFotos($pessoaId),
         ]);
+    }
+
+    public function excluir(int $pessoaId): RedirectResponse
+    {
+        $this->pessoaOu404($pessoaId);
+
+        $resultado = service('fotosFaciais')->excluirPessoa($this->contaLogada(), $pessoaId);
+
+        if (! $resultado['sucesso']) {
+            return redirect()->route('pessoas.editar', [$pessoaId])->with('error', $resultado['mensagem']);
+        }
+
+        return redirect()->route('pessoas.index')->with('success', $resultado['mensagem']);
     }
 
     public function atualizar(int $pessoaId): RedirectResponse

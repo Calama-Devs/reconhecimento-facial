@@ -108,7 +108,15 @@
                                                 <span class="badge badge-secondary">Inativa</span>
                                             <?php endif ?>
                                         </td>
-                                        <td class="text-end"><?= esc((string) $pessoa['fotos']) ?></td>
+                                        <td class="text-end">
+                                            <?php if ($podeVerFotos && (int) $pessoa['fotos'] > 0) : ?>
+                                                <a href="<?= esc(url_to('fotos.index', $pessoa['id']), 'attr') ?>">
+                                                    <?= esc((string) $pessoa['fotos']) ?><span class="visually-hidden"> fotos de <?= esc($pessoa['nome']) ?></span>
+                                                </a>
+                                            <?php else : ?>
+                                                <?= esc((string) $pessoa['fotos']) ?>
+                                            <?php endif ?>
+                                        </td>
                                         <?php if ($podeEditar || $podeCadastrarRosto) : ?>
                                             <td class="text-end text-nowrap">
                                                 <?php if ($podeCadastrarRosto && $pessoa['situacao'] === 'ativa') : ?>

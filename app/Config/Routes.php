@@ -40,12 +40,23 @@ $routes->group('', ['filter' => 'session'], static function (RouteCollection $ro
             $routes->post('/', 'PessoaController::criar', ['as' => 'pessoas.criar']);
             $routes->get('(:num)/editar', 'PessoaController::editar/$1', ['as' => 'pessoas.editar']);
             $routes->post('(:num)', 'PessoaController::atualizar/$1', ['as' => 'pessoas.atualizar']);
+            // O Service confere também faces.excluir: a exclusão apaga as fotos e os vetores.
+            $routes->post('(:num)/excluir', 'PessoaController::excluir/$1', ['as' => 'pessoas.excluir']);
         });
 
         $routes->group('pessoas/(:num)/rosto', ['filter' => 'permission:faces.cadastrar'], static function (RouteCollection $routes): void {
             $routes->get('/', 'RostoController::cadastrar/$1', ['as' => 'rostos.cadastrar']);
             $routes->post('avaliar', 'RostoController::avaliar/$1', ['as' => 'rostos.avaliar']);
             $routes->post('/', 'RostoController::salvar/$1', ['as' => 'rostos.salvar']);
+        });
+
+        $routes->group('pessoas/(:num)/fotos', ['filter' => 'permission:faces.consultar'], static function (RouteCollection $routes): void {
+            $routes->get('/', 'FotoController::index/$1', ['as' => 'fotos.index']);
+            $routes->get('(:num)', 'FotoController::imagem/$1/$2', ['as' => 'fotos.imagem']);
+        });
+        $routes->group('pessoas/(:num)/fotos', ['filter' => 'permission:faces.excluir'], static function (RouteCollection $routes): void {
+            $routes->post('excluir', 'FotoController::excluirTodas/$1', ['as' => 'fotos.excluirTodas']);
+            $routes->post('(:num)/excluir', 'FotoController::excluir/$1/$2', ['as' => 'fotos.excluir']);
         });
 
         $routes->group('quem-sou-eu', ['filter' => 'permission:laboratorio.usar'], static function (RouteCollection $routes): void {

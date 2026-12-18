@@ -52,6 +52,27 @@
             </div>
         </div>
     </div>
+
+    <?php if ($podeExcluir) : ?>
+        <div class="col-12 col-lg-4 col-xl-6 grid-margin stretch-card">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h4 card-title">Excluir pessoa</h2>
+                    <p>
+                        A pessoa sai das listas e as <?= esc((string) $fotos) ?> foto(s) de rosto dela, com os vetores,
+                        são apagadas de vez. Para só impedir o acesso, mude a situação para inativa.
+                    </p>
+                    <form action="<?= esc(url_to('pessoas.excluir', $pessoa['id']), 'attr') ?>" method="post"
+                          data-confirmar="Excluir esta pessoa e apagar de vez as fotos e os vetores faciais dela?">
+                        <?= csrf_field() ?>
+                        <button type="submit" class="btn btn-danger btn-icon-text">
+                            <i class="mdi mdi-delete btn-icon-prepend" aria-hidden="true"></i> Excluir pessoa
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    <?php endif ?>
 </div>
 <?= $this->endSection() ?>
 
