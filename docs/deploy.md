@@ -57,6 +57,9 @@ O usuário SSH, a pasta do site e o comando do PHP ficam no próprio workflow (`
 - O site roda com um usuário próprio do CloudPanel; a chave pública de deploy fica no
   `~/.ssh/authorized_keys` dele.
 - A raiz pública do site no CloudPanel aponta para a pasta `public/` do projeto.
+- O PHP-FPM do site roda com o mesmo usuário do site, dono de todo o projeto. Por isso `writable/`
+  fica em `750` e as subpastas em `770`, sem permissão para outros usuários. Não use `777`.
+- Não há cron por enquanto: as sessões ficam no banco e o próprio CodeIgniter apaga as vencidas.
 
 ### `.env` de produção
 
