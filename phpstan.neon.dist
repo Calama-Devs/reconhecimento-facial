@@ -1,0 +1,29 @@
+# Análise estática do Calama Devs (manual, item 10.2), no mesmo formato do PlanIFica Hub.
+# Uso local: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+# A inferência de tipos das Models (codeigniter/phpstan-codeigniter) usa a extensão sqlite3 do PHP.
+
+includes:
+    - vendor/codeigniter/phpstan-codeigniter/extension.neon
+
+parameters:
+    # Nível 5, o mínimo do DevCore. Projeto novo: subir quando estiver estável.
+    level: 5
+    tmpDir: writable/cache/phpstan
+    bootstrapFiles:
+        - vendor/codeigniter4/framework/system/Test/bootstrap.php
+    paths:
+        - app
+        - tests
+    excludePaths:
+        - app/Views/*
+        - app/ThirdParty/*
+    scanDirectories:
+        - vendor/codeigniter4/framework/system/Helpers
+    dynamicConstantNames:
+        - APP_NAMESPACE
+        - CI_DEBUG
+        - ENVIRONMENT
+    codeigniter:
+        schemaCacheDirectory: %currentWorkingDirectory%/writable/cache/phpstan
+    treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: false
