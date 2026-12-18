@@ -1,18 +1,114 @@
-*/config/development
-*/logs/log-*.php
-!*/logs/index.html
-*/cache/*
-!system/cache/*
-!*/cache/index.html
-!*/cache/.htaccess
+#-------------------------------------------------------------------------------
+# Documentação local, planejamento e ferramentas de IA (nunca vão para o Git)
+#-------------------------------------------------------------------------------
+/docs-locais/
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.mcp.json
+.cursor/
+.aider*
+.continue/
+.windsurf/
+.github/copilot-instructions.md
+AGENTS.md
+GEMINI.md
 
-user_guide_src/build/*
-user_guide_src/cilexer/build/*
-user_guide_src/cilexer/dist/*
-user_guide_src/cilexer/pycilexer.egg-info/*
+#-------------------------------------------------------------------------------
+# Segredos e configuração do ambiente
+#-------------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*.ppk
+auth.json
 
-#codeigniter 3
-application/logs/*
-!application/logs/index.html
-!application/logs/.htaccess
+#-------------------------------------------------------------------------------
+# Dados pessoais e sensíveis (LGPD)
+#-------------------------------------------------------------------------------
+/writable/fotos/*
+!/writable/fotos/index.html
+!/writable/fotos/.htaccess
+
+#-------------------------------------------------------------------------------
+# Dumps, backups e arquivos compactados
+#-------------------------------------------------------------------------------
+*.sql
+!docs/sql/*.sql
+*.sql.gz
+*.dump
+*.bak
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+
+#-------------------------------------------------------------------------------
+# CodeIgniter 4 (pasta writable)
+#-------------------------------------------------------------------------------
+/writable/cache/*
+!/writable/cache/index.html
+/writable/logs/*
+!/writable/logs/index.html
+/writable/session/*
+!/writable/session/index.html
+/writable/uploads/*
+!/writable/uploads/index.html
+/writable/debugbar/*
+!/writable/debugbar/index.html
+/writable/**/*.db
+/writable/**/*.sqlite
+
+#-------------------------------------------------------------------------------
+# Dependências do PHP e testes
+#-------------------------------------------------------------------------------
 /vendor/
+/build/
+/coverage/
+.phpunit.result.cache
+.phpunit.cache/
+/phpunit.xml
+.php-cs-fixer.cache
+.phpcs-cache
+
+#-------------------------------------------------------------------------------
+# Serviço facial (Python)
+#-------------------------------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+*.onnx
+
+#-------------------------------------------------------------------------------
+# Front-end
+#-------------------------------------------------------------------------------
+node_modules/
+
+#-------------------------------------------------------------------------------
+# Sistema operacional e editores
+#-------------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+.vscode/
+*.code-workspace
+nbproject/
