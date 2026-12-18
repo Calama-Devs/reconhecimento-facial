@@ -12,3 +12,4 @@ phpunit.dist.xml
 phpcs.xml.dist
 phpstan.neon.dist
 README.md
+docs/
