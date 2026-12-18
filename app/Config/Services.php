@@ -2,6 +2,8 @@
 
 namespace Config;
 
+use App\Reconhecimento\MotorReconhecimento;
+use App\Reconhecimento\MotorServicoFacial;
 use App\Services\AcessoService;
 use App\Services\AuditoriaAutenticacaoService;
 use App\Services\AuditoriaService;
@@ -72,6 +74,18 @@ class Services extends BaseService
         }
 
         return new ContaService(service('auditoria'), Database::connect(), service('passwords'));
+    }
+
+    /**
+     * Motor de reconhecimento da web, do celular e do RIF: hoje, o serviço facial próprio.
+     */
+    public static function motorReconhecimento(bool $getShared = true): MotorReconhecimento
+    {
+        if ($getShared) {
+            return static::getSharedInstance('motorReconhecimento');
+        }
+
+        return new MotorServicoFacial(config('ServicoFacial'), Services::curlrequest([], null, null, false));
     }
 
     public static function pessoas(bool $getShared = true): PessoaService
