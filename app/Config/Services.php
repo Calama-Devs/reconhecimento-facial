@@ -13,6 +13,7 @@ use App\Services\CorreioService;
 use App\Services\FotoFacialService;
 use App\Services\IdentificacaoService;
 use App\Services\IndiceFacialService;
+use App\Services\LaboratorioService;
 use App\Services\MenuService;
 use App\Services\PessoaService;
 use App\Services\RecuperacaoSenhaService;
@@ -139,6 +140,15 @@ class Services extends BaseService
             service('cofreFotos'),
             service('motorReconhecimento'),
         );
+    }
+
+    public static function laboratorio(bool $getShared = true): LaboratorioService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('laboratorio');
+        }
+
+        return new LaboratorioService(service('cofreFotos'), service('motorReconhecimento'), config('Reconhecimento'));
     }
 
     public static function rostos(bool $getShared = true): RostoService

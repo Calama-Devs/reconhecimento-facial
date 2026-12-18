@@ -24,4 +24,7 @@ class Reconhecimento extends BaseConfig
 
     /** De quantos em quantos segundos conferir se o índice do motor bate com o banco. */
     public int $conferenciaDoIndice = 60;
+
+    /** Meta de desempenho: p95 do tempo de identificação no servidor, em milissegundos. */
+    public float $metaServidorP95 = 300.0;
 }
