@@ -63,3 +63,13 @@ body {
 .form-text {
     color: #6c7293;
 }
+
+/* O tema pinta o texto das listas de seleção (com !important) e das opções de marcar com cinza
+   de pouco contraste no fundo escuro; ficam brancos como os campos de texto e os rótulos. */
+.form-select {
+    color: #fff !important;
+}
+
+.form-check .form-check-label {
+    color: #fff;
+}
