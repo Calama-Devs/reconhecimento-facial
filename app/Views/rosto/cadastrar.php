@@ -122,6 +122,7 @@ $cabe  = $ativa && $fotosAtuais + $regras->fotosPorCadastro <= $regras->maximoFo
 <?php if ($cabe) : ?>
     <?= $this->section('scripts') ?>
     <script src="<?= esc(asset_versionado('vendor/mediapipe/vision_bundle.js'), 'attr') ?>"></script>
+    <script src="<?= esc(asset_versionado('js/rosto/camera.js'), 'attr') ?>"></script>
     <script src="<?= esc(asset_versionado('js/rosto/cadastrar.js'), 'attr') ?>"></script>
     <?= $this->endSection() ?>
 <?php endif ?>
