@@ -89,7 +89,8 @@
                                     <th scope="col">Tipo</th>
                                     <th scope="col">Matrícula ou SIAPE</th>
                                     <th scope="col">Situação</th>
-                                    <?php if ($podeEditar) : ?>
+                                    <th scope="col" class="text-end">Fotos</th>
+                                    <?php if ($podeEditar || $podeCadastrarRosto) : ?>
                                         <th scope="col"><span class="visually-hidden">Ações</span></th>
                                     <?php endif ?>
                                 </tr>
@@ -107,11 +108,19 @@
                                                 <span class="badge badge-secondary">Inativa</span>
                                             <?php endif ?>
                                         </td>
-                                        <?php if ($podeEditar) : ?>
-                                            <td class="text-end">
-                                                <a href="<?= esc(url_to('pessoas.editar', $pessoa['id']), 'attr') ?>" class="btn btn-sm btn-outline-light">
-                                                    Editar<span class="visually-hidden"> <?= esc($pessoa['nome']) ?></span>
-                                                </a>
+                                        <td class="text-end"><?= esc((string) $pessoa['fotos']) ?></td>
+                                        <?php if ($podeEditar || $podeCadastrarRosto) : ?>
+                                            <td class="text-end text-nowrap">
+                                                <?php if ($podeCadastrarRosto && $pessoa['situacao'] === 'ativa') : ?>
+                                                    <a href="<?= esc(url_to('rostos.cadastrar', $pessoa['id']), 'attr') ?>" class="btn btn-sm btn-outline-primary">
+                                                        Rosto<span class="visually-hidden"> de <?= esc($pessoa['nome']) ?></span>
+                                                    </a>
+                                                <?php endif ?>
+                                                <?php if ($podeEditar) : ?>
+                                                    <a href="<?= esc(url_to('pessoas.editar', $pessoa['id']), 'attr') ?>" class="btn btn-sm btn-outline-light">
+                                                        Editar<span class="visually-hidden"> <?= esc($pessoa['nome']) ?></span>
+                                                    </a>
+                                                <?php endif ?>
                                             </td>
                                         <?php endif ?>
                                     </tr>

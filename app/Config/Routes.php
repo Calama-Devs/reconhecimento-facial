@@ -42,6 +42,12 @@ $routes->group('', ['filter' => 'session'], static function (RouteCollection $ro
             $routes->post('(:num)', 'PessoaController::atualizar/$1', ['as' => 'pessoas.atualizar']);
         });
 
+        $routes->group('pessoas/(:num)/rosto', ['filter' => 'permission:faces.cadastrar'], static function (RouteCollection $routes): void {
+            $routes->get('/', 'RostoController::cadastrar/$1', ['as' => 'rostos.cadastrar']);
+            $routes->post('avaliar', 'RostoController::avaliar/$1', ['as' => 'rostos.avaliar']);
+            $routes->post('/', 'RostoController::salvar/$1', ['as' => 'rostos.salvar']);
+        });
+
         $routes->get('contas', 'ContaController::index', [
             'as'     => 'contas.index',
             'filter' => 'permission:contas.consultar',

@@ -16,4 +16,13 @@
             requisicao.setRequestHeader('X-CSRF-TOKEN', token);
         }
     });
+
+    // As respostas AJAX que mudam o token o devolvem no mesmo cabeçalho; guarda o novo na meta.
+    $(document).ajaxComplete(function (evento, requisicao) {
+        var novo = requisicao.getResponseHeader('X-CSRF-TOKEN');
+
+        if (typeof novo === 'string' && novo.trim() !== '') {
+            $('meta[name="X-CSRF-TOKEN"]').attr('content', novo.trim());
+        }
+    });
 })(jQuery);

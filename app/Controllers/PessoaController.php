@@ -39,7 +39,8 @@ final class PessoaController extends BaseController
             'situacoes'  => PessoaService::SITUACOES_FILTRO,
             'tipos'      => PessoaModel::TIPOS,
             'erros'      => $valido ? [] : $this->validator->getErrors(),
-            'podeEditar' => $this->contaLogada()->can('pessoas.editar'),
+            'podeEditar'        => $this->contaLogada()->can('pessoas.editar'),
+            'podeCadastrarRosto' => $this->contaLogada()->can('faces.cadastrar'),
         ]);
     }
 

@@ -14,6 +14,7 @@ use App\Services\IndiceFacialService;
 use App\Services\MenuService;
 use App\Services\PessoaService;
 use App\Services\RecuperacaoSenhaService;
+use App\Services\RostoService;
 use CodeIgniter\Config\BaseService;
 
 /**
@@ -106,6 +107,21 @@ class Services extends BaseService
         }
 
         return new IndiceFacialService(service('motorReconhecimento'), Database::connect());
+    }
+
+    public static function rostos(bool $getShared = true): RostoService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('rostos');
+        }
+
+        return new RostoService(
+            service('auditoria'),
+            Database::connect(),
+            service('cofreFotos'),
+            service('motorReconhecimento'),
+            config('CadastroRosto'),
+        );
     }
 
     public static function pessoas(bool $getShared = true): PessoaService

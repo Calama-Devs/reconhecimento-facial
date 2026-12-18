@@ -16,6 +16,16 @@ final class MotorFalso implements MotorReconhecimento
     public string $modelo = 'SFace 2021dec';
     public bool $foraDoAr = false;
 
+    /** Falha só nas operações do índice (o cadastro já gravou, o índice fica para a sincronização). */
+    public bool $indiceForaDoAr = false;
+
+    /**
+     * Análise devolvida por analisar(); por padrão, um rosto bom.
+     *
+     * @var list<array<string, mixed>>
+     */
+    public array $analises = [];
+
     /** @var array<int, array{foto_id: int, pessoa_id: int, modelo: string, vetor: string}> */
     public array $indice = [];
 
@@ -33,12 +43,27 @@ final class MotorFalso implements MotorReconhecimento
     {
         $this->registrar('analisar');
 
+        return (array_shift($this->analises) ?? []) + self::analiseBoa($this->modelo);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function analiseBoa(string $modelo = 'SFace 2021dec'): array
+    {
         return [
             'rostos'    => 1,
-            'rosto'     => null,
-            'qualidade' => null,
-            'modelo'    => $this->modelo,
-            'vetor'     => str_repeat("\0", 512),
+            'rosto'     => ['caixa' => ['x' => 100, 'y' => 80, 'largura' => 200, 'altura' => 240], 'confianca' => 0.97],
+            'qualidade' => [
+                'tamanho_rosto'     => 200,
+                'proporcao_rosto'   => 0.4,
+                'nitidez'           => 180.0,
+                'rotacao_graus'     => 2.0,
+                'desvio_horizontal' => 0.05,
+                'desvio_vertical'   => 0.5,
+            ],
+            'modelo'    => $modelo,
+            'vetor'     => random_bytes(512),
             'tempos'    => ['total' => 1.0, 'chamada' => 2.0],
         ];
     }
@@ -68,6 +93,11 @@ final class MotorFalso implements MotorReconhecimento
     public function adicionarAoIndice(array $vetores): array
     {
         $this->registrar('adicionarAoIndice');
+
+        if ($this->indiceForaDoAr) {
+            throw new MotorIndisponivel('Índice do motor falso fora do ar.');
+        }
+
         $this->indice = array_replace($this->indice, array_column($vetores, null, 'foto_id'));
 
         return $this->situacaoDoIndice();

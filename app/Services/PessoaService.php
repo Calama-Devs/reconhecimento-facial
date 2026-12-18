@@ -64,6 +64,15 @@ final class PessoaService
 
         $this->filtrarPorPesquisa($pessoas, $filtros['pesquisa'] ?? '');
 
+        // Quantas fotos ativas cada pessoa tem, numa subconsulta só (nada de consulta por linha).
+        $tabela = $this->banco->prefixTable('pessoas');
+        $fotos  = $this->banco->table('fotos_faciais f')
+            ->select('COUNT(*)')
+            ->where('f.ativa', 1)
+            ->where('f.pessoa_id = ' . $tabela . '.id', null, false)
+            ->getCompiledSelect();
+        $pessoas->select($tabela . '.*, (' . $fotos . ') AS fotos', false);
+
         /** @var list<array<string, mixed>> $pagina */
         $pagina = $pessoas->orderBy('nome')->paginate($porPagina);
 
