@@ -12,6 +12,7 @@ use CodeIgniter\Pager\Pager;
 use CodeIgniter\Shield\Authentication\Authenticators\Session;
 use CodeIgniter\Shield\Models\UserIdentityModel;
 use CodeIgniter\Shield\Models\UserModel;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -23,6 +24,11 @@ final class ContaService
     private const MODULO = 'contas';
 
     public const SITUACOES = ['ativas' => 'Ativas', 'inativas' => 'Inativas', 'todas' => 'Todas'];
+
+    /**
+     * Letras e números sem os que se confundem ao ler ou digitar (0/O, 1/l/I).
+     */
+    private const ALFABETO_SENHA = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
     public function __construct(
         private readonly AuditoriaService $auditoria,
@@ -75,6 +81,92 @@ final class ContaService
         }
 
         return $this->resultado(true, 'sucesso', 'SENHA_ALTERADA', 'Senha alterada.');
+    }
+
+    /**
+     * Cria uma conta ativa, só no grupo padrão (sem permissões), com senha temporária que a pessoa
+     * troca no primeiro login. Quem cria contas não escolhe grupos: isso é de acessos.administrar.
+     *
+     * @param array{username: string, email: string} $dados Já validados e em minúsculas.
+     *
+     * @return array{
+     *     sucesso: bool, tipo: string, codigo: string, mensagem: string,
+     *     contaId?: int, senhaTemporaria?: string
+     * }
+     */
+    public function criarConta(User $operador, array $dados): array
+    {
+        if (! $operador->can('contas.criar')) {
+            return $this->resultado(false, 'permissao', 'SEM_PERMISSAO', 'Você não tem permissão para criar contas.');
+        }
+
+        $senhaTemporaria = $this->gerarSenhaTemporaria();
+        $usuarios        = model(UserModel::class, false);
+
+        $this->banco->transBegin();
+
+        try {
+            $usuarios->save(new User([
+                'username' => $dados['username'],
+                'email'    => $dados['email'],
+                'password' => $senhaTemporaria,
+                'active'   => true,
+            ]));
+
+            $conta = $usuarios->findById($usuarios->getInsertID());
+
+            if (! $conta instanceof User) {
+                throw new RuntimeException('Conta recém-criada não encontrada.');
+            }
+
+            $usuarios->addToDefaultGroup($conta);
+            $conta->forcePasswordReset();
+
+            $this->auditoria->registrar([
+                'modulo'        => self::MODULO,
+                'usuario_id'    => (int) $operador->id,
+                'acao'          => 'criar',
+                'entidade_tipo' => 'conta',
+                'entidade_id'   => (int) $conta->id,
+                'descricao'     => 'Conta criada no grupo padrão, com senha temporária.',
+                'resultado'     => 'concluida',
+            ]);
+
+            $this->banco->transCommit();
+        } catch (Throwable $erro) {
+            $this->banco->transRollback();
+            log_message('error', 'Falha ao criar conta: {mensagem}', ['mensagem' => $erro->getMessage()]);
+
+            $mensagem = 'Não foi possível criar a conta. Tente de novo.';
+
+            return $this->resultado(false, 'inesperado', 'ERRO_INESPERADO', $mensagem);
+        }
+
+        return $this->resultado(true, 'sucesso', 'CONTA_CRIADA', 'Conta criada.') + [
+            'contaId'         => (int) $conta->id,
+            'senhaTemporaria' => $senhaTemporaria,
+        ];
+    }
+
+    /**
+     * 20 caracteres aleatórios em 4 blocos (ex.: Kx7p-9Rmq-...), cerca de 110 bits.
+     */
+    public function gerarSenhaTemporaria(): string
+    {
+        $ultimo = strlen(self::ALFABETO_SENHA) - 1;
+        $blocos = [];
+
+        for ($bloco = 0; $bloco < 4; $bloco++) {
+            $texto = '';
+
+            for ($posicao = 0; $posicao < 5; $posicao++) {
+                $texto .= self::ALFABETO_SENHA[random_int(0, $ultimo)];
+            }
+
+            $blocos[] = $texto;
+        }
+
+        return implode('-', $blocos);
     }
 
     /**

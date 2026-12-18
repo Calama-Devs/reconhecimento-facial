@@ -26,6 +26,14 @@ $routes->group('', ['filter' => 'session'], static function (RouteCollection $ro
             'as'     => 'contas.index',
             'filter' => 'permission:contas.consultar',
         ]);
+        $routes->get('contas/nova', 'ContaController::nova', [
+            'as'     => 'contas.nova',
+            'filter' => 'permission:contas.criar',
+        ]);
+        $routes->post('contas', 'ContaController::criar', [
+            'as'     => 'contas.criar',
+            'filter' => 'permission:contas.criar',
+        ]);
 
         $routes->get('auditoria', 'AuditoriaController::index', [
             'as'     => 'auditoria.index',

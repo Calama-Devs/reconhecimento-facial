@@ -72,6 +72,33 @@ class Validation extends BaseConfig
     ];
 
     /**
+     * Nova conta. O controller já entrega os dois campos sem espaços e em minúsculas.
+     *
+     * @var array<string, array<string, array<string, string>|string>>
+     */
+    public array $contaNova = [
+        'username' => [
+            'rules'  => 'required|min_length[3]|max_length[30]|regex_match[/\A[a-z0-9.]+\z/]|is_unique[users.username]',
+            'errors' => [
+                'required'    => 'Informe o nome de usuário.',
+                'min_length'  => 'O nome de usuário precisa ter de 3 a 30 caracteres.',
+                'max_length'  => 'O nome de usuário precisa ter de 3 a 30 caracteres.',
+                'regex_match' => 'Use só letras sem acento, números e ponto no nome de usuário.',
+                'is_unique'   => 'Já existe uma conta com esse nome de usuário.',
+            ],
+        ],
+        'email' => [
+            'rules'  => 'required|max_length[254]|valid_email|is_unique[auth_identities.secret]',
+            'errors' => [
+                'required'    => 'Informe o e-mail.',
+                'max_length'  => 'O e-mail é longo demais.',
+                'valid_email' => 'Informe um e-mail válido.',
+                'is_unique'   => 'Já existe uma conta com esse e-mail.',
+            ],
+        ],
+    ];
+
+    /**
      * Filtros da lista de contas (todos opcionais).
      *
      * @var array<string, array<string, array<string, string>|string>>

@@ -60,7 +60,14 @@
     <div class="col-12 grid-margin stretch-card">
         <div class="card">
             <div class="card-body">
-                <h2 class="h4 card-title">Contas</h2>
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h2 class="h4 card-title mb-0">Contas</h2>
+                    <?php if ($podeCriar) : ?>
+                        <a href="<?= esc(url_to('contas.nova'), 'attr') ?>" class="btn btn-primary btn-icon-text">
+                            <i class="mdi mdi-account-plus btn-icon-prepend" aria-hidden="true"></i> Nova conta
+                        </a>
+                    <?php endif ?>
+                </div>
 
                 <?php if ($contas === []) : ?>
                     <p class="text-muted mb-0">Nenhuma conta encontrada.</p>
