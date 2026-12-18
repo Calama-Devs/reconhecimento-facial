@@ -192,11 +192,15 @@ jobs:
             "cd $DEPLOY_PASTA && mkdir -p writable/cache writable/logs writable/session writable/uploads writable/debugbar && $DEPLOY_PHP spark migrate --all"
 
       - name: Conferir se o site responde
+        # A tela de login abre (200) e a página inicial, sem sessão, manda para o login (302).
         run: |
           for tentativa in 1 2 3; do
-            codigo=$(curl -s -o /dev/null -w '%{http_code}' https://rf.ifrocalama.com/)
-            echo "Tentativa $tentativa: HTTP $codigo"
-            [ "$codigo" = "200" ] && exit 0
+            login=$(curl -s -o /dev/null -w '%{http_code}' https://rf.ifrocalama.com/login)
+            inicio=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://rf.ifrocalama.com/)
+            echo "Tentativa $tentativa: /login HTTP $login; / HTTP $inicio"
+            if [ "$login" = "200" ] && [ "$inicio" = "302 https://rf.ifrocalama.com/login" ]; then
+              exit 0
+            fi
             sleep 5
           done
           exit 1
