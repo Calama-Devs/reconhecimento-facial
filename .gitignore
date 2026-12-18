@@ -130,3 +130,6 @@ nbproject/
 /nb-configuration.xml
 .php-version
 php_errors.log
+
+# Imagens baixadas para os testes do serviço facial (nunca rostos no repositório)
+/servico-facial/testes/imagens/

@@ -7,6 +7,7 @@ ponteiros Git LFS; um arquivo com hash diferente é recusado, no download e ao c
 from __future__ import annotations
 
 import hashlib
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -16,7 +17,7 @@ ENDERECO_ZOO = "https://media.githubusercontent.com/media/opencv/opencv_zoo/main
 
 
 @dataclass(frozen=True)
-class ArquivoModelo:
+class ArquivoVerificado:
     nome: str
     arquivo: str
     url: str
@@ -24,7 +25,7 @@ class ArquivoModelo:
     tamanho: int
 
 
-DETECCAO = ArquivoModelo(
+DETECCAO = ArquivoVerificado(
     nome="YuNet 2023mar",
     arquivo="face_detection_yunet_2023mar.onnx",
     url=f"{ENDERECO_ZOO}/face_detection_yunet/face_detection_yunet_2023mar.onnx",
@@ -32,7 +33,7 @@ DETECCAO = ArquivoModelo(
     tamanho=232_589,
 )
 
-RECONHECIMENTO = ArquivoModelo(
+RECONHECIMENTO = ArquivoVerificado(
     nome="SFace 2021dec",
     arquivo="face_recognition_sface_2021dec.onnx",
     url=f"{ENDERECO_ZOO}/face_recognition_sface/face_recognition_sface_2021dec.onnx",
@@ -58,7 +59,7 @@ def sha256_do_arquivo(caminho: Path) -> str:
     return resumo.hexdigest()
 
 
-def conferir_modelo(pasta: Path, modelo: ArquivoModelo) -> Path:
+def conferir_modelo(pasta: Path, modelo: ArquivoVerificado) -> Path:
     """Devolve o caminho do modelo, se existir e tiver o hash publicado."""
     caminho = pasta / modelo.arquivo
 
@@ -74,9 +75,14 @@ def conferir_modelo(pasta: Path, modelo: ArquivoModelo) -> Path:
 
 
 class MotorFacial:
-    """Carrega os dois modelos uma vez, na inicialização do serviço."""
+    """Carrega os dois modelos uma vez, na inicialização do serviço.
+
+    Os objetos do OpenCV não podem ser usados por duas requisições ao mesmo tempo: quem os usa
+    segura a trava. O próprio OpenCV já usa todos os núcleos em cada análise.
+    """
 
     def __init__(self, pasta: Path) -> None:
+        self.trava = threading.Lock()
         self.detector = cv2.FaceDetectorYN.create(
             str(conferir_modelo(pasta, DETECCAO)),
             "",

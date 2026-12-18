@@ -12,6 +12,10 @@ from pathlib import Path
 PASTA_DO_SERVICO = Path(__file__).resolve().parent
 TAMANHO_MINIMO_CHAVE = 32
 TAMANHO_MAXIMO_PADRAO = 2 * 1024 * 1024
+LADO_MAXIMO_IMAGEM = 4096
+
+# Teto de pixels na decodificação: uma imagem pequena em bytes não pode ocupar memória sem limite.
+os.environ.setdefault("OPENCV_IO_MAX_IMAGE_PIXELS", str(LADO_MAXIMO_IMAGEM * LADO_MAXIMO_IMAGEM))
 
 
 @dataclass(frozen=True)
