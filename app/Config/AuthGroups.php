@@ -2,116 +2,117 @@
 
 declare(strict_types=1);
 
-/**
- * This file is part of CodeIgniter Shield.
- *
- * (c) CodeIgniter Foundation <admin@codeigniter.com>
- *
- * For the full copyright and license information, please view
- * the LICENSE file that was distributed with this source code.
- */
-
 namespace Config;
 
 use CodeIgniter\Shield\Config\AuthGroups as ShieldAuthGroups;
 
+/**
+ * Grupos, permissões e matriz de concessão do Sistema de Acesso.
+ *
+ * Regras (padrão do PlanIFica Hub, docs/padroes/permissoes.md):
+ * - permissão no formato `contexto.acao`, em português, minúsculas e sem acento;
+ * - identificador estável: não renomeie nem remova, porque vínculos gravados no banco dependem dele;
+ * - concessão explícita por grupo, sem curinga (`faces.*`), pelo menor privilégio;
+ * - no código, sempre `can('contexto.acao')`, nunca o nome do grupo.
+ */
 class AuthGroups extends ShieldAuthGroups
 {
     /**
-     * --------------------------------------------------------------------
-     * Default Group
-     * --------------------------------------------------------------------
-     * The group that a newly registered user is added to.
+     * Grupo de toda conta nova. Não tem permissão nenhuma: o acesso só chega
+     * quando um administrador inclui a conta num grupo de trabalho.
      */
-    public string $defaultGroup = 'user';
+    public string $defaultGroup = 'usuario';
 
     /**
-     * --------------------------------------------------------------------
-     * Groups
-     * --------------------------------------------------------------------
-     * An associative array of the available groups in the system, where the keys
-     * are the group names and the values are arrays of the group info.
-     *
-     * Whatever value you assign as the key will be used to refer to the group
-     * when using functions such as:
-     *      $user->addGroup('superadmin');
-     *
      * @var array<string, array<string, string>>
-     *
-     * @see https://codeigniter4.github.io/shield/quick_start_guide/using_authorization/#change-available-groups for more info
      */
     public array $groups = [
         'superadmin' => [
-            'title'       => 'Super Admin',
-            'description' => 'Complete control of the site.',
+            'title'       => 'Superadministrador',
+            'description' => 'Configuração geral e gestão de administradores e acessos.',
         ],
-        'admin' => [
-            'title'       => 'Admin',
-            'description' => 'Day to day administrators of the site.',
+        'administrador' => [
+            'title'       => 'Administrador',
+            'description' => 'Cadastros de pessoas, contas e liberações de acesso.',
         ],
-        'developer' => [
-            'title'       => 'Developer',
-            'description' => 'Site programmers.',
+        'recepcao' => [
+            'title'       => 'Recepção',
+            'description' => 'Agentes da recepção: cadastram rostos e identificam pessoas.',
         ],
-        'user' => [
-            'title'       => 'User',
-            'description' => 'General users of the site. Often customers.',
+        'cadastrador' => [
+            'title'       => 'Cadastrador',
+            'description' => 'Cadastro de rosto pelo celular em outros setores, como o DPI.',
         ],
-        'beta' => [
-            'title'       => 'Beta User',
-            'description' => 'Has access to beta-level features.',
+        'sistema' => [
+            'title'       => 'Sistema',
+            'description' => 'Contas técnicas do RIF, do agente local e dos dispositivos.',
+        ],
+        'usuario' => [
+            'title'       => 'Usuário',
+            'description' => 'Grupo padrão de contas novas, sem nenhuma permissão.',
         ],
     ];
 
     /**
-     * --------------------------------------------------------------------
-     * Permissions
-     * --------------------------------------------------------------------
-     * The available permissions in the system.
-     *
-     * If a permission is not listed here it cannot be used.
+     * @var array<string, string>
      */
     public array $permissions = [
-        'admin.access'        => 'Can access the sites admin area',
-        'admin.settings'      => 'Can access the main site settings',
-        'users.manage-admins' => 'Can manage other admins',
-        'users.create'        => 'Can create new non-admin users',
-        'users.edit'          => 'Can edit existing non-admin users',
-        'users.delete'        => 'Can delete existing non-admin users',
-        'beta.access'         => 'Can access beta-level features',
+        'pessoas.consultar'   => 'Consultar a lista e os dados das pessoas cadastradas',
+        'pessoas.editar'      => 'Cadastrar e alterar pessoas',
+        'faces.cadastrar'     => 'Cadastrar fotos de rosto de uma pessoa',
+        'faces.consultar'     => 'Ver as fotos de rosto cadastradas',
+        'faces.excluir'       => 'Excluir fotos de rosto e vetores faciais',
+        'faces.identificar'   => 'Identificar uma pessoa pelo rosto',
+        'contas.consultar'    => 'Consultar a lista e os dados das contas de usuário',
+        'contas.criar'        => 'Criar novas contas de usuário',
+        'acessos.administrar' => 'Conceder e remover grupos e permissões das contas de usuário',
+        'auditoria.consultar' => 'Consultar os registros de auditoria',
+        'laboratorio.usar'    => 'Usar o laboratório facial para testes e medições',
+        'api.identificar'     => 'Identificar pessoas pela API de sistemas e dispositivos',
     ];
 
     /**
-     * --------------------------------------------------------------------
-     * Permissions Matrix
-     * --------------------------------------------------------------------
-     * Maps permissions to groups.
-     *
-     * This defines group-level permissions.
+     * @var array<string, list<string>>
      */
     public array $matrix = [
         'superadmin' => [
-            'admin.*',
-            'users.*',
-            'beta.*',
+            'pessoas.consultar',
+            'pessoas.editar',
+            'faces.cadastrar',
+            'faces.consultar',
+            'faces.excluir',
+            'faces.identificar',
+            'contas.consultar',
+            'contas.criar',
+            'acessos.administrar',
+            'auditoria.consultar',
+            'laboratorio.usar',
+            'api.identificar',
         ],
-        'admin' => [
-            'admin.access',
-            'users.create',
-            'users.edit',
-            'users.delete',
-            'beta.access',
+        'administrador' => [
+            'pessoas.consultar',
+            'pessoas.editar',
+            'faces.cadastrar',
+            'faces.consultar',
+            'faces.excluir',
+            'faces.identificar',
+            'contas.consultar',
+            'contas.criar',
+            'auditoria.consultar',
+            'laboratorio.usar',
         ],
-        'developer' => [
-            'admin.access',
-            'admin.settings',
-            'users.create',
-            'users.edit',
-            'beta.access',
+        'recepcao' => [
+            'pessoas.consultar',
+            'faces.cadastrar',
+            'faces.identificar',
         ],
-        'user' => [],
-        'beta' => [
-            'beta.access',
+        'cadastrador' => [
+            'pessoas.consultar',
+            'faces.cadastrar',
         ],
+        'sistema' => [
+            'api.identificar',
+        ],
+        'usuario' => [],
     ];
 }
