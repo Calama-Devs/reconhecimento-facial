@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Config;
+
+use CodeIgniter\Config\BaseConfig;
+
+/**
+ * Itens do menu lateral, no formato do PlanIFica Hub.
+ *
+ * Campos de cada item:
+ * - categoria:   (opcional) título da seção, mostrado antes do primeiro item dela;
+ * - titulo:      texto do menu;
+ * - rota:        nome da rota ('as') em Config\Routes;
+ * - padraoAtivo: padrão de url_is() que marca o item como ativo;
+ * - icone:       classes do ícone MDI;
+ * - permissao:   null para qualquer conta logada, ou permissão (ou lista) do Shield.
+ */
+class Menu extends BaseConfig
+{
+    /**
+     * @var list<array{categoria?: string, titulo: string, rota: string, padraoAtivo: string, icone: string, permissao: string|list<string>|null}>
+     */
+    public array $itens = [
+        [
+            'categoria'   => 'Menu',
+            'titulo'      => 'Painel',
+            'rota'        => 'painel',
+            'padraoAtivo' => '/',
+            'icone'       => 'mdi mdi-home text-primary',
+            'permissao'   => null,
+        ],
+    ];
+}

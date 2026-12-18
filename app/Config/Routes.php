@@ -14,5 +14,5 @@ $routes->post('logout', '\CodeIgniter\Shield\Controllers\LoginController::logout
 
 // Tudo o que está aqui dentro exige login.
 $routes->group('', ['filter' => 'session'], static function (RouteCollection $routes): void {
-    $routes->get('/', 'Home::index', ['as' => 'inicio']);
+    $routes->get('/', 'PainelController::index', ['as' => 'painel']);
 });

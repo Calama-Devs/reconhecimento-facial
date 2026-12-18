@@ -44,3 +44,17 @@ body {
     border: 1px solid rgba(255, 255, 255, 0.08);
     line-height: 1.6;
 }
+
+/* === Layout principal === */
+
+/* No modern-vertical a barra lateral começa no topo; ocupa a tela toda. */
+@media (min-width: 992px) {
+    .sidebar {
+        min-height: 100vh;
+    }
+}
+
+/* O Corona põe maiúscula em toda palavra dos títulos; em português fica errado. */
+.card .card-title {
+    text-transform: none;
+}

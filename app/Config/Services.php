@@ -2,6 +2,7 @@
 
 namespace Config;
 
+use App\Services\MenuService;
 use CodeIgniter\Config\BaseService;
 
 /**
@@ -29,4 +30,16 @@ class Services extends BaseService
      *     return new \CodeIgniter\Example();
      * }
      */
+
+    /**
+     * Menu lateral filtrado pelas permissões da conta logada.
+     */
+    public static function menu(?Menu $configuracao = null, bool $getShared = true): MenuService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('menu', $configuracao);
+        }
+
+        return new MenuService($configuracao);
+    }
 }
