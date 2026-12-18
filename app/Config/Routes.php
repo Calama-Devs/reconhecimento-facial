@@ -12,6 +12,15 @@ service('auth')->routes($routes, ['except' => ['register', 'magic-link', 'logout
 
 $routes->post('logout', '\CodeIgniter\Shield\Controllers\LoginController::logoutAction', ['as' => 'logout']);
 
+// Recuperação de senha por e-mail: sem login, com limite de tentativas por IP (auth-rates).
+$routes->get('recuperar-senha', 'RecuperacaoSenhaController::solicitar', ['as' => 'senha.recuperar']);
+$routes->post('recuperar-senha', 'RecuperacaoSenhaController::enviar', ['as' => 'senha.solicitar', 'filter' => 'auth-rates']);
+$routes->get('redefinir-senha/(:segment)', 'RecuperacaoSenhaController::redefinir/$1', ['as' => 'senha.redefinir']);
+$routes->post('redefinir-senha/(:segment)', 'RecuperacaoSenhaController::salvar/$1', [
+    'as'     => 'senha.salvar',
+    'filter' => 'auth-rates',
+]);
+
 // Tudo o que está aqui dentro exige login.
 $routes->group('', ['filter' => 'session'], static function (RouteCollection $routes): void {
     // Troca da própria senha: única tela liberada enquanto a senha temporária não for trocada.

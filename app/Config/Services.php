@@ -6,7 +6,9 @@ use App\Services\AcessoService;
 use App\Services\AuditoriaAutenticacaoService;
 use App\Services\AuditoriaService;
 use App\Services\ContaService;
+use App\Services\CorreioService;
 use App\Services\MenuService;
+use App\Services\RecuperacaoSenhaService;
 use CodeIgniter\Config\BaseService;
 
 /**
@@ -69,6 +71,29 @@ class Services extends BaseService
         }
 
         return new ContaService(service('auditoria'), Database::connect(), service('passwords'));
+    }
+
+    public static function correio(bool $getShared = true): CorreioService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('correio');
+        }
+
+        return new CorreioService(service('email'), config('Email'));
+    }
+
+    public static function recuperacaoSenha(bool $getShared = true): RecuperacaoSenhaService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('recuperacaoSenha');
+        }
+
+        return new RecuperacaoSenhaService(
+            service('auditoria'),
+            service('correio'),
+            Database::connect(),
+            service('passwords'),
+        );
     }
 
     public static function acessos(bool $getShared = true): AcessoService

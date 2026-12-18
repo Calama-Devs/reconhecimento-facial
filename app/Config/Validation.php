@@ -72,6 +72,45 @@ class Validation extends BaseConfig
     ];
 
     /**
+     * Pedido de link de recuperação de senha.
+     *
+     * @var array<string, array<string, array<string, string>|string>>
+     */
+    public array $solicitacaoRecuperacao = [
+        'email' => [
+            'rules'  => 'required|max_length[254]|valid_email',
+            'errors' => [
+                'required'    => 'Informe o e-mail.',
+                'max_length'  => 'Informe um e-mail válido.',
+                'valid_email' => 'Informe um e-mail válido.',
+            ],
+        ],
+    ];
+
+    /**
+     * Nova senha pelo link de recuperação. A força é conferida no Service, que conhece a conta.
+     *
+     * @var array<string, array<string, array<string, string>|string>>
+     */
+    public array $redefinicaoSenha = [
+        'nova_senha' => [
+            'rules'  => 'required|min_length[12]|max_byte[72]',
+            'errors' => [
+                'required'   => 'Informe a nova senha.',
+                'min_length' => 'A nova senha precisa ter pelo menos 12 caracteres.',
+                'max_byte'   => 'A nova senha é longa demais.',
+            ],
+        ],
+        'confirmacao_senha' => [
+            'rules'  => 'required|matches[nova_senha]',
+            'errors' => [
+                'required' => 'Repita a nova senha.',
+                'matches'  => 'A confirmação não confere com a nova senha.',
+            ],
+        ],
+    ];
+
+    /**
      * Nova conta. O controller já entrega os dois campos sem espaços e em minúsculas.
      *
      * @var array<string, array<string, array<string, string>|string>>
