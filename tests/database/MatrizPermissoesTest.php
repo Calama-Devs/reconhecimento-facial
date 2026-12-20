@@ -12,6 +12,7 @@ use Config\AuthGroups;
 
 /**
  * A matriz aprovada em 18/12/2026: cada grupo tem exatamente estas permissões.
+ * Em 19/12/2026, laboratorio.usar foi liberado para todos os grupos com tela, temporariamente.
  *
  * @internal
  */
@@ -36,10 +37,10 @@ final class MatrizPermissoesTest extends CIUnitTestCase
             'faces.excluir', 'faces.identificar', 'contas.consultar', 'contas.criar',
             'auditoria.consultar', 'laboratorio.usar',
         ],
-        'recepcao'    => ['pessoas.consultar', 'faces.cadastrar', 'faces.identificar'],
-        'cadastrador' => ['pessoas.consultar', 'faces.cadastrar'],
+        'recepcao'    => ['pessoas.consultar', 'faces.cadastrar', 'faces.identificar', 'laboratorio.usar'],
+        'cadastrador' => ['pessoas.consultar', 'faces.cadastrar', 'laboratorio.usar'],
         'sistema'     => ['api.identificar'],
-        'usuario'     => [],
+        'usuario'     => ['laboratorio.usar'],
     ];
 
     public function testCadaGrupoTemExatamenteAsPermissoesAprovadas(): void
@@ -59,12 +60,12 @@ final class MatrizPermissoesTest extends CIUnitTestCase
         }
     }
 
-    public function testContaNovaEntraNoGrupoSemPermissao(): void
+    public function testContaNovaEntraNoGrupoSoComOLaboratorio(): void
     {
         $configuracao = config(AuthGroups::class);
 
         $this->assertSame('usuario', $configuracao->defaultGroup);
-        $this->assertSame([], $configuracao->matrix['usuario']);
+        $this->assertSame(['laboratorio.usar'], $configuracao->matrix['usuario']);
     }
 
     public function testSoSuperadminAdministraAcessos(): void

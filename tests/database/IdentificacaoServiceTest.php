@@ -129,7 +129,7 @@ final class IdentificacaoServiceTest extends CIUnitTestCase
 
     public function testRecusaQuemNaoTemPermissao(): void
     {
-        $resultado = $this->identificacao->identificarNoLaboratorio($this->conta('recepcao'), $this->imagem());
+        $resultado = $this->identificacao->identificarNoLaboratorio($this->conta('sistema'), $this->imagem());
 
         $this->assertSame('SEM_PERMISSAO', $resultado['codigo']);
         $this->assertSame([], $this->motor->chamadas);

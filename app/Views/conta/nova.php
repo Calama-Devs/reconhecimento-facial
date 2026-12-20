@@ -19,7 +19,7 @@
         <div class="card">
             <div class="card-body">
                 <p class="text-muted">
-                    A conta nasce sem nenhuma permissão e com uma senha temporária, que aparece na próxima tela.
+                    A conta nasce só com acesso ao laboratório facial e com uma senha temporária, que aparece na próxima tela.
                     No primeiro acesso, a pessoa cria a própria senha.
                 </p>
 

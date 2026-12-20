@@ -49,7 +49,7 @@ class AuthGroups extends ShieldAuthGroups
         ],
         'usuario' => [
             'title'       => 'Usuário',
-            'description' => 'Grupo padrão de contas novas, sem nenhuma permissão.',
+            'description' => 'Grupo padrão de contas novas, só com o laboratório facial (temporário).',
         ],
     ];
 
@@ -72,6 +72,9 @@ class AuthGroups extends ShieldAuthGroups
     ];
 
     /**
+     * Temporário, decidido em 19/12/2026: laboratorio.usar liberado para todos os grupos com tela
+     * (fora o sistema), para os testes de calibragem. Retirar antes do uso no campus.
+     *
      * @var array<string, list<string>>
      */
     public array $matrix = [
@@ -105,14 +108,18 @@ class AuthGroups extends ShieldAuthGroups
             'pessoas.consultar',
             'faces.cadastrar',
             'faces.identificar',
+            'laboratorio.usar',
         ],
         'cadastrador' => [
             'pessoas.consultar',
             'faces.cadastrar',
+            'laboratorio.usar',
         ],
         'sistema' => [
             'api.identificar',
         ],
-        'usuario' => [],
+        'usuario' => [
+            'laboratorio.usar',
+        ],
     ];
 }

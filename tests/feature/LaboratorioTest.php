@@ -57,15 +57,24 @@ final class LaboratorioTest extends CIUnitTestCase
 
         Services::resetSingle('auth');
 
-        $this->actingAs($this->conta('cadastrador'))->get('/')->assertDontSee('Quem sou eu?');
+        $this->actingAs($this->conta('sistema'))->get('/')->assertDontSee('Quem sou eu?');
     }
 
     public function testSemPermissaoNaoEntraNemIdentifica(): void
     {
-        $cadastrador = $this->conta('cadastrador');
+        $sistema = $this->conta('sistema');
 
-        $this->actingAs($cadastrador)->get('quem-sou-eu')->assertRedirect();
-        $this->actingAs($cadastrador)->post('quem-sou-eu/identificar', $this->csrf())->assertRedirect();
+        $this->actingAs($sistema)->get('quem-sou-eu')->assertRedirect();
+        $this->actingAs($sistema)->post('quem-sou-eu/identificar', $this->csrf())->assertRedirect();
+    }
+
+    public function testTodoGrupoComTelaUsaOLaboratorio(): void
+    {
+        foreach (['recepcao', 'cadastrador', 'usuario'] as $grupo) {
+            Services::resetSingle('auth');
+
+            $this->actingAs($this->conta($grupo))->get('quem-sou-eu')->assertOK();
+        }
     }
 
     public function testIdentificarSemImagemRespondeJson(): void
