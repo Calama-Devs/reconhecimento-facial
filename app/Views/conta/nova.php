@@ -40,7 +40,7 @@
                                maxlength="254" autocomplete="off" required>
                     </div>
 
-                    <div class="d-flex gap-2">
+                    <div class="d-flex gap-2 acoes">
                         <button type="submit" class="btn btn-primary btn-icon-text">
                             <i class="mdi mdi-account-plus btn-icon-prepend" aria-hidden="true"></i> Criar conta
                         </button>

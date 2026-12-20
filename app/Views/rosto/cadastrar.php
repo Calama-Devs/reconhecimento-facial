@@ -4,8 +4,10 @@
  * @var int                        $fotosAtuais
  * @var \Config\CadastroRosto      $regras
  */
-$ativa = $pessoa['situacao'] === 'ativa';
-$cabe  = $ativa && $fotosAtuais + $regras->fotosPorCadastro <= $regras->maximoFotosPorPessoa;
+$ativa         = $pessoa['situacao'] === 'ativa';
+$cabe          = $ativa && $fotosAtuais + $regras->fotosPorCadastro <= $regras->maximoFotosPorPessoa;
+$identificacao = $pessoa['matricula'] ?? $pessoa['siape'] ?? null;
+$tipo          = \App\Models\PessoaModel::TIPOS[$pessoa['tipo']] ?? $pessoa['tipo'];
 ?>
 <?= $this->extend('layouts/principal') ?>
 
@@ -28,6 +30,14 @@ $cabe  = $ativa && $fotosAtuais + $regras->fotosPorCadastro <= $regras->maximoFo
         <div class="card">
             <div class="card-body">
                 <h2 class="h4 card-title">Câmera</h2>
+                <?php // No celular o cartão da pessoa fica escondido: o essencial aparece aqui, acima da câmera. ?>
+                <p class="d-xl-none mb-3">
+                    <strong><?= esc($pessoa['nome']) ?></strong><br>
+                    <span class="text-muted">
+                        <?= esc($tipo) ?><?= $identificacao !== null ? ' · ' . esc((string) $identificacao) : '' ?>
+                        · <?= esc((string) $fotosAtuais) ?> de <?= esc((string) $regras->maximoFotosPorPessoa) ?> fotos
+                    </span>
+                </p>
 
                 <?php if (! $ativa) : ?>
                     <div class="alert alert-warning mb-0" role="alert">
@@ -70,13 +80,13 @@ $cabe  = $ativa && $fotosAtuais + $regras->fotosPorCadastro <= $regras->maximoFo
     </div>
 
     <div class="col-12 col-xl-5 grid-margin">
-        <div class="card mb-4">
+        <div class="card mb-4 d-none d-xl-block">
             <div class="card-body">
                 <h2 class="h4 card-title"><?= esc($pessoa['nome']) ?></h2>
                 <p class="mb-1 text-muted">
-                    <?= esc(\App\Models\PessoaModel::TIPOS[$pessoa['tipo']] ?? $pessoa['tipo']) ?>
-                    <?php if (($pessoa['matricula'] ?? $pessoa['siape'] ?? null) !== null) : ?>
-                        · <?= esc((string) ($pessoa['matricula'] ?? $pessoa['siape'])) ?>
+                    <?= esc($tipo) ?>
+                    <?php if ($identificacao !== null) : ?>
+                        · <?= esc((string) $identificacao) ?>
                     <?php endif ?>
                 </p>
                 <p class="mb-0">
@@ -87,13 +97,13 @@ $cabe  = $ativa && $fotosAtuais + $regras->fotosPorCadastro <= $regras->maximoFo
         </div>
 
         <?php if ($cabe) : ?>
-            <div class="card mb-4">
+            <div class="card mb-4" id="rosto-capturadas">
                 <div class="card-body">
                     <h2 class="h4 card-title">
                         Fotos capturadas: <span id="rosto-contagem">0</span> de <?= esc((string) $regras->fotosPorCadastro) ?>
                     </h2>
                     <div id="rosto-fotos" class="rosto-fotos"></div>
-                    <div class="d-flex flex-wrap gap-2 mt-3">
+                    <div class="d-flex flex-wrap gap-2 mt-3 acoes">
                         <button type="button" id="rosto-salvar" class="btn btn-primary btn-icon-text" disabled>
                             <i class="mdi mdi-content-save btn-icon-prepend" aria-hidden="true"></i> Salvar fotos
                         </button>

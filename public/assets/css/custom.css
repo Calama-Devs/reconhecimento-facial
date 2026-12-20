@@ -89,6 +89,11 @@ body {
     width: 100%;
     height: auto;
     min-height: 240px;
+    /* No celular a câmera vem em pé: limita a altura para a orientação caber na tela. O guia usa o
+       mesmo recorte (object-fit nos dois), então o oval continua alinhado com o vídeo. */
+    max-height: 60vh;
+    max-height: 60svh;
+    object-fit: cover;
     transform: scaleX(-1);
 }
 
@@ -97,6 +102,7 @@ body {
     inset: 0;
     width: 100%;
     height: 100%;
+    object-fit: cover;
     transform: scaleX(-1);
 }
 
@@ -157,10 +163,28 @@ body {
     color: #fc424a;
 }
 
+/* Resumo do resultado logo abaixo da câmera, para quem está no celular não precisar rolar a tela. */
+.lab-resumo {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #2c2e33;
+    border-radius: 0.5rem;
+    text-align: center;
+}
+
+.lab-resumo .lab-decisao {
+    margin-bottom: 0.25rem;
+    font-size: 1.25rem;
+}
+
+.lab-resumo-detalhe:empty {
+    display: none;
+}
+
 /* Fotos de rosto de uma pessoa. */
 .fotos-galeria {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
     gap: 1rem;
 }
 
@@ -179,4 +203,154 @@ body {
 .fotos-item figcaption {
     font-size: 0.8rem;
     margin-top: 0.4rem;
+}
+
+/* Matriz de permissões: a primeira coluna fica parada enquanto a tabela rola para o lado. */
+.tabela-matriz th[scope="row"],
+.tabela-matriz thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 12rem;
+    white-space: normal;
+    background-color: #191c24;
+}
+
+/* === Celular e tablet === */
+
+/* Cabeçalho: conta e botão do menu no canto direito, como nos aplicativos. */
+.navbar .navbar-menu-wrapper .navbar-nav-right {
+    margin-left: auto;
+}
+
+@media (max-width: 991.98px) {
+    /* Menu lateral com alvos de toque maiores. */
+    .sidebar .nav .nav-item .nav-link {
+        padding-top: 0.6rem;
+        padding-bottom: 0.6rem;
+    }
+
+    .sidebar .nav .nav-item .nav-link .menu-title {
+        font-size: 14px;
+    }
+}
+
+/* Tabelas que viram cartões no celular: cada linha é um cartão e cada célula mostra o nome da
+   coluna (data-rotulo) à esquerda. A primeira célula é o título do cartão. */
+@media (max-width: 767.98px) {
+    .tabela-empilhada thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .tabela-empilhada,
+    .tabela-empilhada tbody,
+    .tabela-empilhada tr,
+    .tabela-empilhada td {
+        display: block;
+        width: 100%;
+    }
+
+    .tabela-empilhada tr {
+        margin-bottom: 0.75rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid #2c2e33;
+        border-radius: 0.5rem;
+    }
+
+    .table.tabela-empilhada td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 0.35rem 0;
+        border: 0;
+        text-align: right;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .tabela-empilhada td[data-rotulo]::before {
+        content: attr(data-rotulo);
+        flex: 0 0 auto;
+        color: #6c7293;
+        text-align: left;
+    }
+
+    .table.tabela-empilhada td:first-child {
+        display: block;
+        padding-bottom: 0.5rem;
+        font-weight: 600;
+        text-align: left;
+    }
+
+    .table.tabela-empilhada td.tabela-acoes {
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding-top: 0.5rem;
+    }
+
+    .tabela-empilhada td.tabela-acoes .btn {
+        flex: 1 1 auto;
+        min-height: 2.5rem;
+        border-color: currentColor;
+    }
+}
+
+@media (max-width: 575.98px) {
+    /* Menos margem em volta: no celular cada pixel de largura conta. */
+    .content-wrapper {
+        padding: 1rem 0.75rem;
+    }
+
+    .card .card-body {
+        padding: 1.25rem 1rem;
+    }
+
+    .grid-margin {
+        margin-bottom: 1rem;
+    }
+
+    /* Título em cima, caminho embaixo, em vez de os dois se espremerem lado a lado.
+       O tema declara o .page-header junto do .d-flex, com !important; só outro !important ganha. */
+    .page-header {
+        display: block !important;
+        margin-bottom: 1rem;
+    }
+
+    .page-header .breadcrumb {
+        margin-top: 0.25rem;
+        padding: 0;
+        font-size: 0.8125rem;
+    }
+
+    /* Fonte de 16px nos campos: abaixo disso o iPhone aproxima a tela ao tocar no campo. */
+    .form-control,
+    .form-select {
+        font-size: 1rem;
+    }
+
+    /* Botões de ação dividem a largura e ficam fáceis de tocar. */
+    .acoes > .btn {
+        flex: 1 1 0;
+        justify-content: center;
+    }
+
+    .rosto-orientacao {
+        margin: 0.75rem 0;
+        font-size: 1rem;
+    }
+
+    .rosto-foto {
+        width: calc((100% - 1.5rem) / 3);
+    }
+
+    .rosto-foto figcaption {
+        display: none;
+    }
 }

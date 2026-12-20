@@ -185,6 +185,18 @@ $(function () {
         orientar('Pronto. Confira as fotos capturadas e clique em Salvar fotos.', 'bom');
         $salvar.prop('disabled', false);
         $recomecar.prop('disabled', false);
+        mostrarFotosCapturadas();
+    }
+
+    // No celular as fotos e o botão Salvar ficam abaixo da câmera: rola até eles quando a captura termina.
+    function mostrarFotosCapturadas() {
+        var cartao = document.getElementById('rosto-capturadas');
+
+        if (!cartao || cartao.getBoundingClientRect().bottom <= window.innerHeight) {
+            return;
+        }
+
+        cartao.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
 
     function recomecar() {

@@ -79,7 +79,7 @@ $selecionado      = static fn (string $campo, string $valor): string => $filtros
                             <?php endforeach ?>
                         </select>
                     </div>
-                    <div class="col-12 d-flex gap-2">
+                    <div class="col-12 d-flex gap-2 acoes">
                         <button type="submit" class="btn btn-primary btn-icon-text">
                             <i class="mdi mdi-filter-outline btn-icon-prepend" aria-hidden="true"></i> Filtrar
                         </button>
@@ -101,7 +101,7 @@ $selecionado      = static fn (string $campo, string $valor): string => $filtros
                     <p class="text-muted mb-0">Nenhum evento encontrado.</p>
                 <?php else : ?>
                     <div class="table-responsive">
-                        <table class="table table-hover">
+                        <table class="table table-hover tabela-empilhada">
                             <thead>
                                 <tr>
                                     <th scope="col">Data e hora</th>
@@ -118,19 +118,19 @@ $selecionado      = static fn (string $campo, string $valor): string => $filtros
                                 <?php foreach ($eventos as $evento) : ?>
                                     <tr>
                                         <td class="text-nowrap"><?= esc(data_hora_br($evento['created_at'])) ?></td>
-                                        <td><?= esc($evento['modulo']) ?></td>
-                                        <td><?= esc($evento['acao']) ?></td>
-                                        <td>
+                                        <td data-rotulo="Módulo"><?= esc($evento['modulo']) ?></td>
+                                        <td data-rotulo="Ação"><?= esc($evento['acao']) ?></td>
+                                        <td data-rotulo="Resultado">
                                             <span class="badge <?= $classesResultado[$evento['resultado']] ?? 'badge-info' ?>">
                                                 <?= esc($resultados[$evento['resultado']] ?? $evento['resultado']) ?>
                                             </span>
                                         </td>
-                                        <td><?= esc($evento['conta'] ?? 'Sistema') ?></td>
-                                        <td class="text-nowrap">
+                                        <td data-rotulo="Conta"><?= esc($evento['conta'] ?? 'Sistema') ?></td>
+                                        <td class="text-nowrap" data-rotulo="Entidade">
                                             <?= esc($evento['entidade_tipo']) ?><?= $evento['entidade_id'] !== null ? ' #' . esc($evento['entidade_id']) : '' ?>
                                         </td>
-                                        <td class="text-wrap"><?= esc($evento['descricao']) ?></td>
-                                        <td class="text-nowrap"><?= esc($evento['ip'] ?? '') ?></td>
+                                        <td class="text-wrap" data-rotulo="Descrição"><?= esc($evento['descricao']) ?></td>
+                                        <td class="text-nowrap" data-rotulo="IP"><?= esc($evento['ip'] ?? '') ?></td>
                                     </tr>
                                 <?php endforeach ?>
                             </tbody>

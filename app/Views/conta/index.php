@@ -44,7 +44,7 @@
                             <?php endforeach ?>
                         </select>
                     </div>
-                    <div class="col-12 col-md-6 col-lg-4 d-flex gap-2">
+                    <div class="col-12 col-md-6 col-lg-4 d-flex gap-2 acoes">
                         <button type="submit" class="btn btn-primary btn-icon-text">
                             <i class="mdi mdi-magnify btn-icon-prepend" aria-hidden="true"></i> Pesquisar
                         </button>
@@ -73,7 +73,7 @@
                     <p class="text-muted mb-0">Nenhuma conta encontrada.</p>
                 <?php else : ?>
                     <div class="table-responsive">
-                        <table class="table table-hover">
+                        <table class="table table-hover tabela-empilhada">
                             <thead>
                                 <tr>
                                     <th scope="col">Nome de usuário</th>
@@ -90,18 +90,18 @@
                                 <?php foreach ($contas as $conta) : ?>
                                     <tr>
                                         <td><?= esc($conta['username']) ?></td>
-                                        <td><?= esc($conta['email']) ?></td>
-                                        <td><?= esc(implode(', ', $conta['grupos'])) ?></td>
-                                        <td>
+                                        <td data-rotulo="E-mail"><?= esc($conta['email']) ?></td>
+                                        <td data-rotulo="Grupos"><?= esc(implode(', ', $conta['grupos'])) ?></td>
+                                        <td data-rotulo="Situação">
                                             <?php if ($conta['ativa']) : ?>
                                                 <span class="badge badge-success">Ativa</span>
                                             <?php else : ?>
                                                 <span class="badge badge-secondary">Inativa</span>
                                             <?php endif ?>
                                         </td>
-                                        <td class="text-nowrap"><?= esc($conta['ultimoAcesso'] !== '' ? $conta['ultimoAcesso'] : 'Nunca') ?></td>
+                                        <td class="text-nowrap" data-rotulo="Último acesso"><?= esc($conta['ultimoAcesso'] !== '' ? $conta['ultimoAcesso'] : 'Nunca') ?></td>
                                         <?php if ($podeAdministrar) : ?>
-                                            <td class="text-end">
+                                            <td class="text-end tabela-acoes">
                                                 <a href="<?= esc(url_to('acessos.editar', $conta['id']), 'attr') ?>" class="btn btn-sm btn-outline-light">
                                                     Gerenciar<span class="visually-hidden"> <?= esc($conta['username']) ?></span>
                                                 </a>

@@ -38,6 +38,12 @@
                     <p id="rosto-orientacao" class="rosto-orientacao" role="status" aria-live="polite"
                        data-situacao="aguarde">Preparando a câmera...</p>
 
+                    <?php // No celular o cartão Resultado fica abaixo da câmera: o resumo aparece aqui. ?>
+                    <div class="lab-resumo d-xl-none" aria-hidden="true">
+                        <p id="lab-resumo-decisao" class="lab-decisao" data-decisao="nenhuma">Nenhuma tentativa ainda.</p>
+                        <p id="lab-resumo-detalhe" class="lab-resumo-detalhe text-muted mb-0"></p>
+                    </div>
+
                     <div class="d-flex flex-wrap justify-content-center gap-2">
                         <button type="button" id="rosto-abrir" class="btn btn-primary btn-icon-text d-none">
                             <i class="mdi mdi-camera btn-icon-prepend" aria-hidden="true"></i> Abrir a câmera
@@ -61,7 +67,7 @@
                     <thead>
                         <tr>
                             <th scope="col">Pessoa mais parecida</th>
-                            <th scope="col">Tipo</th>
+                            <th scope="col" class="d-none d-sm-table-cell">Tipo</th>
                             <th scope="col" class="text-end">Semelhança</th>
                         </tr>
                     </thead>

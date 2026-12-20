@@ -31,7 +31,7 @@
                         ],
                     ]) ?>
 
-                    <div class="d-flex gap-2 mt-4">
+                    <div class="d-flex gap-2 mt-4 acoes">
                         <button type="submit" class="btn btn-primary btn-icon-text">
                             <i class="mdi mdi-content-save btn-icon-prepend" aria-hidden="true"></i> Cadastrar
                         </button>

@@ -42,7 +42,7 @@
                         <div id="ajuda-situacao" class="form-text">Pessoa inativa não é reconhecida nos pontos de controle.</div>
                     </div>
 
-                    <div class="d-flex gap-2 mt-4">
+                    <div class="d-flex gap-2 mt-4 acoes">
                         <button type="submit" class="btn btn-primary btn-icon-text">
                             <i class="mdi mdi-content-save btn-icon-prepend" aria-hidden="true"></i> Salvar
                         </button>

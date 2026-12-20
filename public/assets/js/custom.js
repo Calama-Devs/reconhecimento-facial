@@ -26,6 +26,17 @@
         }
     });
 
+    // No celular, o menu lateral aberto fecha ao tocar fora dele (o botão do cabeçalho só alterna).
+    $(document).on('click', function (evento) {
+        var $menu = $('.sidebar-offcanvas.active');
+
+        if ($menu.length === 0 || $(evento.target).closest('.sidebar-offcanvas, [data-toggle="offcanvas"]').length) {
+            return;
+        }
+
+        $menu.removeClass('active');
+    });
+
     // Pede confirmação antes de enviar os formulários marcados com data-confirmar.
     $(document).on('submit', 'form[data-confirmar]', function (evento) {
         if (!window.confirm(String($(this).data('confirmar')))) {

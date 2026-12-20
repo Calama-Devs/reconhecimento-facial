@@ -34,7 +34,7 @@ $origens = \App\Models\FotoFacialModel::ORIGENS;
                             <?= esc((string) count($fotos)) ?> foto(s). Cada foto aberta nesta tela fica registrada na auditoria.
                         </p>
                     </div>
-                    <div class="d-flex flex-wrap gap-2">
+                    <div class="d-flex flex-wrap gap-2 acoes">
                         <?php if ($podeCadastrar) : ?>
                             <a href="<?= esc(url_to('rostos.cadastrar', $pessoa['id']), 'attr') ?>" class="btn btn-primary btn-icon-text">
                                 <i class="mdi mdi-camera btn-icon-prepend" aria-hidden="true"></i> Cadastrar fotos

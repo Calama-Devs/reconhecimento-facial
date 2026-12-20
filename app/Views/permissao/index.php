@@ -24,7 +24,7 @@
                 </p>
 
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table class="table table-hover tabela-matriz">
                         <thead>
                             <tr>
                                 <th scope="col">Permissão</th>

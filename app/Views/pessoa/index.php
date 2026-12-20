@@ -53,7 +53,7 @@
                             <?php endforeach ?>
                         </select>
                     </div>
-                    <div class="col-12 col-md-4 col-lg-4 d-flex gap-2">
+                    <div class="col-12 col-md-4 col-lg-4 d-flex gap-2 acoes">
                         <button type="submit" class="btn btn-primary btn-icon-text">
                             <i class="mdi mdi-magnify btn-icon-prepend" aria-hidden="true"></i> Pesquisar
                         </button>
@@ -82,7 +82,7 @@
                     <p class="text-muted mb-0">Nenhuma pessoa encontrada.</p>
                 <?php else : ?>
                     <div class="table-responsive">
-                        <table class="table table-hover">
+                        <table class="table table-hover tabela-empilhada">
                             <thead>
                                 <tr>
                                     <th scope="col">Nome</th>
@@ -99,16 +99,16 @@
                                 <?php foreach ($pessoas as $pessoa) : ?>
                                     <tr>
                                         <td><?= esc($pessoa['nome']) ?></td>
-                                        <td><?= esc($tipos[$pessoa['tipo']] ?? $pessoa['tipo']) ?></td>
-                                        <td class="text-nowrap"><?= esc($pessoa['matricula'] ?? $pessoa['siape'] ?? '') ?></td>
-                                        <td>
+                                        <td data-rotulo="Tipo"><?= esc($tipos[$pessoa['tipo']] ?? $pessoa['tipo']) ?></td>
+                                        <td class="text-nowrap" data-rotulo="Matrícula ou SIAPE"><?= esc($pessoa['matricula'] ?? $pessoa['siape'] ?? '') ?></td>
+                                        <td data-rotulo="Situação">
                                             <?php if ($pessoa['situacao'] === 'ativa') : ?>
                                                 <span class="badge badge-success">Ativa</span>
                                             <?php else : ?>
                                                 <span class="badge badge-secondary">Inativa</span>
                                             <?php endif ?>
                                         </td>
-                                        <td class="text-end">
+                                        <td class="text-end" data-rotulo="Fotos">
                                             <?php if ($podeVerFotos && (int) $pessoa['fotos'] > 0) : ?>
                                                 <a href="<?= esc(url_to('fotos.index', $pessoa['id']), 'attr') ?>">
                                                     <?= esc((string) $pessoa['fotos']) ?><span class="visually-hidden"> fotos de <?= esc($pessoa['nome']) ?></span>
@@ -118,7 +118,7 @@
                                             <?php endif ?>
                                         </td>
                                         <?php if ($podeEditar || $podeCadastrarRosto) : ?>
-                                            <td class="text-end text-nowrap">
+                                            <td class="text-end text-nowrap tabela-acoes">
                                                 <?php if ($podeCadastrarRosto && $pessoa['situacao'] === 'ativa') : ?>
                                                     <a href="<?= esc(url_to('rostos.cadastrar', $pessoa['id']), 'attr') ?>" class="btn btn-sm btn-outline-primary">
                                                         Rosto<span class="visually-hidden"> de <?= esc($pessoa['nome']) ?></span>

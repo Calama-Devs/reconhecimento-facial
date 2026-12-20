@@ -49,6 +49,8 @@ $(function () {
     var $pausar = $('#lab-pausar');
     var $decisao = $('#lab-decisao');
     var $candidatos = $('#lab-candidatos');
+    var $resumoDecisao = $('#lab-resumo-decisao');
+    var $resumoDetalhe = $('#lab-resumo-detalhe');
     var $limiar = $('#lab-limiar');
     var $margem = $('#lab-margem');
 
@@ -154,7 +156,14 @@ $(function () {
     }
 
     function mostrarResultado(resposta, idaEVolta) {
-        $decisao.text(DECISOES[resposta.decisao] || resposta.mensagem).attr('data-decisao', resposta.decisao);
+        var texto = DECISOES[resposta.decisao] || resposta.mensagem;
+        var primeiro = resposta.candidatos[0];
+
+        $decisao.text(texto).attr('data-decisao', resposta.decisao);
+        $resumoDecisao.text(texto).attr('data-decisao', resposta.decisao);
+        $resumoDetalhe.text(primeiro
+            ? primeiro.nome + ' · semelhança ' + numero(primeiro.similaridade, 3)
+            : '');
         $candidatos.empty();
 
         if (resposta.candidatos.length === 0) {
@@ -167,7 +176,8 @@ $(function () {
 
             $('<td>').text(candidato.nome).toggleClass('fw-bold', indice === 0
                 && resposta.decisao === 'reconhecido').appendTo($linha);
-            $('<td>').text(TIPOS[candidato.tipo] || candidato.tipo).appendTo($linha);
+            $('<td>', { 'class': 'd-none d-sm-table-cell' }).text(TIPOS[candidato.tipo] || candidato.tipo)
+                .appendTo($linha);
             $('<td>', { 'class': 'text-end' }).text(numero(candidato.similaridade, 3)).appendTo($linha);
             $candidatos.append($linha);
         });
@@ -186,6 +196,8 @@ $(function () {
 
     function mostrarErro(mensagem) {
         $decisao.text(mensagem).attr('data-decisao', 'erro');
+        $resumoDecisao.text(mensagem).attr('data-decisao', 'erro');
+        $resumoDetalhe.text('');
         orientar(mensagem, 'erro');
     }
 
