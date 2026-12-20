@@ -21,7 +21,8 @@ use LogicException;
  * - O código de 6 dígitos é enviado assim que a senha é aceita e vale por 10 minutos.
  * - Depois de 5 códigos errados a sessão é encerrada e é preciso entrar de novo com a senha.
  * - Um código novo só pode ser pedido 1 minuto depois do anterior.
- * - Só em desenvolvimento pode ser desligado (auth.exigirSegundoFatorEmDesenvolvimento = false).
+ * - Desligado em todos os ambientes com Auth::$segundoFatorLigado = false (temporário, ver Config\Auth).
+ * - Em desenvolvimento também pode ser desligado com auth.exigirSegundoFatorEmDesenvolvimento = false.
  *
  * As rotas auth/a/* são do Shield e passam pelo limite de tentativas por IP (auth-rates).
  */
@@ -36,6 +37,10 @@ final class SegundoFatorEmail implements ActionInterface, ConditionalActionInter
     public function appliesTo(User $user): bool
     {
         $configuracao = config('Auth');
+
+        if (! $configuracao->segundoFatorLigado) {
+            return false;
+        }
 
         if (ENVIRONMENT === 'development' && ! $configuracao->exigirSegundoFatorEmDesenvolvimento) {
             return false;

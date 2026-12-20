@@ -17,6 +17,7 @@ use Config\Services;
 
 /**
  * Segundo fator por e-mail no login de superadmin e administrador.
+ * Os testes o ligam, porque ele está desligado temporariamente na configuração (Auth::$segundoFatorLigado).
  *
  * @internal
  */
@@ -38,6 +39,8 @@ final class SegundoFatorTest extends CIUnitTestCase
         Services::resetSingle('correio');
         Services::resetSingle('auth');
         Services::resetSingle('throttler');
+
+        config('Auth')->segundoFatorLigado = true;
     }
 
     protected function tearDown(): void
@@ -131,6 +134,18 @@ final class SegundoFatorTest extends CIUnitTestCase
 
         // Os testes rodam em "testing": a opção é ignorada e o segundo fator continua valendo.
         $this->assertTrue((new SegundoFatorEmail())->appliesTo($conta));
+    }
+
+    public function testDesligadoNaConfiguracaoSuperadminEntraSoComASenha(): void
+    {
+        config('Auth')->segundoFatorLigado = false;
+        $this->conta('chefe', 'superadmin');
+
+        $resposta = $this->entrar('chefe');
+
+        $this->assertSame(rtrim(url_to('painel'), '/'), rtrim($resposta->getRedirectUrl() ?? '', '/'));
+        $this->assertTrue(auth()->loggedIn());
+        $this->assertEmpty(service('email')->archive);
     }
 
     private function entrar(string $nome): TestResponse

@@ -80,9 +80,12 @@ Criado à mão uma única vez, com permissão `600`. O modelo é o `.env.example
 - `email.fromEmail`, `email.SMTPHost`, `email.SMTPUser`, `email.SMTPPass`, `email.SMTPPort` e
   `email.SMTPCrypto` da conta que envia os e-mails do sistema
 
-Sem o e-mail funcionando, superadmin e administrador não conseguem entrar: o login deles pede um
-código enviado por e-mail, e em produção isso não pode ser desligado. Configure e teste o envio
-antes de publicar, e mantenha ao menos um superadmin com acesso à caixa de e-mail cadastrada.
+Com o segundo fator ligado, superadmin e administrador só entram com o código enviado por e-mail:
+sem o e-mail funcionando, não conseguem entrar. Configure e teste o envio antes de publicar, e mantenha
+ao menos um superadmin com acesso à caixa de e-mail cadastrada.
+
+O segundo fator está **desligado temporariamente** desde 19/12/2026, durante os testes de calibragem
+(`Config\Auth::$segundoFatorLigado = false`). Religar antes do uso no campus.
 
 As chaves são geradas no próprio servidor, sem aparecer na tela, por exemplo:
 

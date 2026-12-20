@@ -117,8 +117,15 @@ class Auth extends ShieldAuth
     public array $gruposComSegundoFator = ['superadmin', 'administrador'];
 
     /**
-     * Só vale em development: false desliga o segundo fator no Laragon.
-     * Em produção e nos testes o segundo fator é sempre exigido.
+     * Liga o segundo fator por e-mail em todos os ambientes.
+     *
+     * Temporário, decidido em 19/12/2026: desligado durante os testes de calibragem, porque o código
+     * por e-mail atrapalhava as entradas repetidas. Religar (true) antes do uso no campus.
+     */
+    public bool $segundoFatorLigado = false;
+
+    /**
+     * Só vale em development: false desliga o segundo fator no Laragon, mesmo com ele ligado acima.
      */
     public bool $exigirSegundoFatorEmDesenvolvimento = true;
 
