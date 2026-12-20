@@ -140,7 +140,8 @@ final class IdentificacaoService
             $tempos['navegador'] = round($tempoNavegador, 2);
         }
 
-        $identificacaoId = $this->registrar($operador, $decisao, $limiar, $margem, $tempos);
+        $maisParecida    = $identificacao['candidatos'][0]['pessoa_id'] ?? null;
+        $identificacaoId = $this->registrar($operador, $decisao, $maisParecida, $limiar, $margem, $tempos);
 
         if ($identificacaoId === null) {
             return $this->resultado(false, 'inesperado', 'ERRO_INESPERADO', 'Não foi possível registrar a tentativa.');
@@ -161,11 +162,21 @@ final class IdentificacaoService
     /**
      * Grava a tentativa e o evento de auditoria na mesma transação.
      *
+     * No laboratório, pessoa_sugerida_id é a pessoa mais parecida mesmo quando o rosto não foi aceito:
+     * a calibragem precisa saber de quem era a semelhança para simular outros limiares. A coluna
+     * decisao diz se ela foi aceita.
+     *
      * @param Decisao              $decisao
      * @param array<string, float> $tempos
      */
-    private function registrar(User $operador, array $decisao, float $limiar, float $margem, array $tempos): ?int
-    {
+    private function registrar(
+        User $operador,
+        array $decisao,
+        ?int $maisParecida,
+        float $limiar,
+        float $margem,
+        array $tempos,
+    ): ?int {
         $this->banco->transBegin();
 
         try {
@@ -173,7 +184,7 @@ final class IdentificacaoService
                 'ocorrido_em'          => (new DateTimeImmutable('now'))->format('Y-m-d H:i:s.v'),
                 'usuario_id'           => (int) $operador->id,
                 'origem'               => 'laboratorio',
-                'pessoa_sugerida_id'   => $decisao['pessoaId'],
+                'pessoa_sugerida_id'   => $maisParecida,
                 'similaridade'         => $decisao['similaridade'],
                 'similaridade_segunda' => $decisao['similaridadeSegunda'],
                 'limiar'               => $limiar,

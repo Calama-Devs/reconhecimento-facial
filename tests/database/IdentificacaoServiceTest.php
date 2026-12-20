@@ -108,11 +108,15 @@ final class IdentificacaoServiceTest extends CIUnitTestCase
         $resultado = $this->identificacao->identificarNoLaboratorio($operador, $this->imagem(), 0.6, 0.1);
 
         $this->assertSame('desconhecido', $resultado['decisao']);
+        $this->assertNull($resultado['pessoaId']);
+        // A pessoa mais parecida fica gravada mesmo sem ser aceita: a calibragem precisa dela.
         $this->seeInDatabase('identificacoes', [
-            'id'      => $resultado['identificacaoId'],
-            'limiar'  => '0.6000',
-            'margem'  => '0.1000',
-            'decisao' => 'desconhecido',
+            'id'                 => $resultado['identificacaoId'],
+            'pessoa_sugerida_id' => $maria,
+            'similaridade'       => '0.5000',
+            'limiar'             => '0.6000',
+            'margem'             => '0.1000',
+            'decisao'            => 'desconhecido',
         ]);
     }
 
