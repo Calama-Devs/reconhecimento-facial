@@ -43,7 +43,7 @@ final class LaboratorioTest extends CIUnitTestCase
         $pagina->assertOK();
         $pagina->assertSee('Quem sou eu?');
         $this->assertStringContainsString('id="lab-limiar" name="limiar"', (string) $pagina->getBody());
-        $this->assertStringContainsString('value="0.363"', (string) $pagina->getBody());
+        $this->assertStringContainsString('value="0.500"', (string) $pagina->getBody());
         $pagina->assertSee('js/laboratorio/quem_sou_eu.js');
         $this->assertMatchesRegularExpression(
             "/script-src 'self'[^;]* 'wasm-unsafe-eval';/",

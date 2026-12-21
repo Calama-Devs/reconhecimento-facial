@@ -85,7 +85,7 @@ final class IdentificacaoServiceTest extends CIUnitTestCase
             'decisao'            => 'reconhecido',
             'similaridade'       => '0.7100',
             'similaridade_segunda' => '0.2200',
-            'limiar'             => '0.3630',
+            'limiar'             => '0.5000',
             'margem'             => '0.0500',
         ]);
         $this->seeInDatabase('eventos_auditoria', [
