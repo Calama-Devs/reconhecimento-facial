@@ -4,9 +4,9 @@
 --
 -- Só lê: não altera nenhuma tabela. As duas tabelas temporárias somem quando a conexão fecha.
 --
--- Como coletar:
---   1. Cada voluntário faz uma rodada na página "Quem sou eu?" (20 a 30 tentativas, variando luz,
---      distância, ângulo, óculos, webcam e celular). Anote o horário de início e de fim da rodada.
+-- Como coletar: siga o roteiro de docs/calibragem-com-voluntarios.md. Em resumo:
+--   1. Cada voluntário faz uma rodada de 24 tentativas na página "Quem sou eu?", variando luz,
+--      distância, ângulo e acessórios. Anote o horário de início e de fim e a conta do operador.
 --   2. Faça também rodadas com pessoas que NÃO têm rosto cadastrado (pessoa_real_id NULL).
 --   3. Uma pessoa por vez na frente da câmera: a rodada é o que diz quem estava ali.
 --   4. Deixe o limiar e a margem da tela no padrão; a simulação (consulta 5) testa os outros valores.
@@ -26,13 +26,15 @@ DROP TEMPORARY TABLE IF EXISTS rodadas;
 CREATE TEMPORARY TABLE rodadas (
     rotulo         VARCHAR(60) NOT NULL,  -- sem nome de pessoa: "Voluntário 1", "Não cadastrado 2"...
     pessoa_real_id INT UNSIGNED NULL,     -- id da pessoa em frente à câmera; NULL se não tem cadastro
+    conta          VARCHAR(30) NULL,      -- conta do operador (canto superior direito); NULL: qualquer uma
     inicio         DATETIME(3) NOT NULL,
     fim            DATETIME(3) NOT NULL
 );
 
 -- Preencha aqui, uma linha por rodada (horário de Porto Velho).
-INSERT INTO rodadas (rotulo, pessoa_real_id, inicio, fim) VALUES
-    ('Voluntário 1', 1, '2026-12-19 08:00:00', '2026-12-19 23:59:59');
+-- Exemplo: ('Voluntário 2, webcam', 12, 'operador.um', '2026-12-22 09:18', '2026-12-22 09:24')
+INSERT INTO rodadas (rotulo, pessoa_real_id, conta, inicio, fim) VALUES
+    ('Voluntário 1', 1, 'teste', '2026-12-19 08:00:00', '2026-12-19 23:59:59');
 
 DROP TEMPORARY TABLE IF EXISTS tentativas;
 CREATE TEMPORARY TABLE tentativas AS
@@ -54,7 +56,9 @@ SELECT
     END AS semelhanca_errada
 FROM identificacoes i
 JOIN rodadas r ON i.ocorrido_em BETWEEN r.inicio AND r.fim
+LEFT JOIN users u ON u.id = i.usuario_id
 WHERE i.origem = 'laboratorio'
+  AND (r.conta IS NULL OR u.username = r.conta)
   AND i.decisao <> 'sem_rosto';
 
 -- -----------------------------------------------------------------------------------------------------
