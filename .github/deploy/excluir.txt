@@ -14,10 +14,11 @@ phpstan.neon.dist
 README.md
 docs/
 # Serviço facial: o ambiente Python, os modelos e a imagem de teste são criados no servidor pelo
-# servico-facial/sistema/atualizar.sh; os testes e as dependências de desenvolvimento não vão.
+# servico-facial/sistema/atualizar.sh; os testes, a calibragem e as dependências de desenvolvimento não vão.
 servico-facial/.venv/
 servico-facial/modelos/
 servico-facial/testes/
 servico-facial/requirements-dev.txt
 servico-facial/pytest.ini
+servico-facial/calibrar_lfw.py
 __pycache__/
